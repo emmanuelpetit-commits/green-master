@@ -213,3 +213,8 @@ Le service worker sert désormais la page index.html en « réseau d'abord » (c
 
 - Bug corrigé : le classement de fin de course utilisait les données chargées à l'ouverture de la page. Quand plusieurs personnes jouaient en même temps, chacune était « première ». Désormais le jeu relit le Sheet juste avant d'afficher le résultat (3 s maximum), puis une seconde fois après l'envoi de la partie, et réaffiche le classement avec les données à jour.
 - Menu développement → « 🏆 Classement Liberty » : page plein écran avec le classement Team Liberty (onglets Green Master et Invités), 30 premiers, dangers signalés et temps, actualisée toutes les 10 s depuis le Sheet. Pour un écran dédié : `?board=team` (ou `public`, `guest`) dans l'adresse ouvre directement cette page.
+
+## Back-office Liberty Rider (artefact claude.ai)
+
+- Page `backoffice/index.html`, publiée en artefact claude.ai « Green Master Back-office » (https://claude.ai/artifact/FTmx3dYhhnmkuVN1cYT2vn). Elle lit le Google Sheet avec le connecteur Google Sheets du lecteur (chacun autorise la page une fois), affiche participants, e-mails (copie, CSV), classements, cadeaux de la roue, tirage au sort du jeu-concours (une chance par e-mail, gagnants enregistrés dans l'onglet « Tirages » du Sheet) et une discussion avec Claude outillée (compter, chercher, lister les e-mails, tirer au sort).
+- À partager depuis le menu Partager de l'artefact avec l'organisation Liberty Rider ; le Sheet doit aussi être partagé aux mêmes personnes.
