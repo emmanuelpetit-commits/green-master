@@ -218,3 +218,11 @@ Le service worker sert désormais la page index.html en « réseau d'abord » (c
 
 - Page `backoffice/index.html`, publiée en artefact claude.ai « Green Master Back-office » (https://claude.ai/artifact/FTmx3dYhhnmkuVN1cYT2vn). Elle lit le Google Sheet avec le connecteur Google Sheets du lecteur (chacun autorise la page une fois), affiche participants, e-mails (copie, CSV), classements, cadeaux de la roue, tirage au sort du jeu-concours (une chance par e-mail, gagnants enregistrés dans l'onglet « Tirages » du Sheet) et une discussion avec Claude outillée (compter, chercher, lister les e-mails, tirer au sort).
 - À partager depuis le menu Partager de l'artefact avec l'organisation Liberty Rider ; le Sheet doit aussi être partagé aux mêmes personnes.
+
+## V2 de Fabien Thang (7 décembre 2026)
+
+- Livraison du 2 décembre 2026 (dossier `green-master-passation`, document `GREEN-MASTER-PASSATION.md`), appliquée sur le commit 9060e3d (v56). Détail fichier par fichier dans `MODIFS-V2.md`.
+- Gameplay simplifié (barème en six règles, chrono seulement pour départager), tutoriel en trois pages, menu développement par 5 clics sur le logo puis code `CONFIG.adminCode`, écrans et affichage en course à la direction artistique du brandbook.
+- Illustrations officielles ajoutées (NEW BRANDING, non modifiées) : `assets/brand/gm/illu-accident.svg`, `illu-liberto-moto.svg`, `illu-virage.svg` ; icônes `assets/brand/icons/off-travaux.png`, `off-voiture.png`, `off-pluie.png`.
+- Retirés : `assets/models-bundle.js` et `assets/models/` (moto Poly by Google, voitures et décor Kenney, plus utilisés : les lignes du tableau ci-dessus ne concernent plus que les anciennes pages `road-rage-combat.html` et `classic-2d.html`), `assets/brand/gm/flooz.png`, `ambulance.svg`, `illu-pilote.svg`.
+- Service worker : cache v60.
