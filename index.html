@@ -1338,7 +1338,7 @@ function makeSprite(key,h,w,flip){const s=SPRITES[key];const sp=new THREE.Sprite
 function setSpriteImage(sp,key){if(sp.userData.key===key)return;const s=SPRITES[key];sp.userData.key=key;sp.material.map=sp.userData.flip?s.texF:s.tex;const h=sp.userData.base[1];sp.userData.base[0]=h*s.aspect;sp.scale.set(h*s.aspect,h,1);}
 /* motos : 1,7 m de haut. Joueur : trois dessins fixes (droit, penché à gauche, penché à droite) ; rivaux : un dessin chacun */
 const RIVAL_SPRITE={'#E84C2E':'rival_rouge','#F5B72B':'rival_ambre','#F090BB':'rival_rose','#37A67E':'rival_prasin','#6369D0':'rival_majorelle','#611C35':'rival_bordeaux'};
-function makeBike(color,isPlayer){const root=new THREE.Group();const key=isPlayer?'player':(RIVAL_SPRITE[color]||'rival_rouge');const sp=makeSprite(key,1.7);root.add(sp);root.userData={sprite:sp,base:key,isPlayer};return root;}
+function makeBike(color,isPlayer){const root=new THREE.Group();const key=isPlayer?'player':(RIVAL_SPRITE[color]||'rival_rouge');const sp=makeSprite(key,2.04);root.add(sp);root.userData={sprite:sp,base:key,isPlayer};return root;}   // 1,7 m de la passation × 1,2 (demande d'Emmanuel)
 // image selon l'inclinaison (joueur) et le freinage (feu arrière Rouge feu) ; chute : le dessin bascule autour de son point de contact
 function setBikePose(root,lean,braking,crashDir){const u=root.userData;let k=u.base;if(u.isPlayer)k+=lean>0.12?'R':lean<-0.12?'L':'';if(braking)k+='B';setSpriteImage(u.sprite,k);u.sprite.material.rotation=crashDir?crashDir*1.3:0;}
 /* véhicules : vus de dos (le trafic roule dans notre sens), largeur en mètres selon la passation */
@@ -1349,7 +1349,7 @@ const CAR_SPEC={
   'suv':{pal:['bordeaux','azur','majorelle','lunaire'],w:1.9},
   'van':{key:'van',w:2.0},'truck':{key:'van',w:2.0},'taxi':{key:'taxi',w:1.9},'police':{key:'police',w:1.9},'delivery':{key:'delivery',w:2.2}
 };
-function makeCar(kind,fixed,stalled){const S=CAR_SPEC[kind]||CAR_SPEC.sedan;const key=stalled?'stalled':(S.key||('car_'+(fixed||S.pal[Math.floor(Math.random()*S.pal.length)])));const g=new THREE.Group();const sp=makeSprite(key,null,stalled?2.6:S.w);g.add(sp);g.userData.sprite=sp;return g;}
+function makeCar(kind,fixed,stalled){const S=CAR_SPEC[kind]||CAR_SPEC.sedan;const key=stalled?'stalled':(S.key||('car_'+(fixed||S.pal[Math.floor(Math.random()*S.pal.length)])));const g=new THREE.Group();const sp=makeSprite(key,null,(stalled?2.6:S.w)*1.2);g.add(sp);g.userData.sprite=sp;return g;}   // largeurs de la passation × 1,2 (demande d'Emmanuel)
 /* décor (hauteurs de la passation), varié de ±20 % et retourné un sprite sur deux */
 const DECOR={pine:{key:'pine',h:6.5},tree:{key:'tree',h:6},bush:{key:'bush',h:1.2},palm:{key:'palm',h:6},rock:{key:'rock',h:1},sign:{key:'sign_danger',h:2.4,fixed:true},turnsign:{key:'sign_turn',h:2.4,fixed:true}};
 const pools=new Map();
@@ -1677,7 +1677,7 @@ function render3D(){
   camera.rotateZ(-P.lean*0.07);
   const fov=54+12*sp;if(Math.abs(camera.fov-fov)>0.05){camera.fov=fov;camera.updateProjectionMatrix();}
   sky.position.copy(camera.position);mountains.position.set(camera.position.x,camera.position.y-30,camera.position.z);
-  mountains.rotation.y=hillOff*Math.PI*2*0.5;
+  mountains.rotation.y=0;   // collines fixes : plus de défilement du fond dans les virages
   for(const c of clouds){const a=c.userData.ang+frame*0.00015;c.position.set(camera.position.x+Math.cos(a)*c.userData.r,camera.position.y+c.userData.h,camera.position.z+Math.sin(a)*c.userData.r);}
   sunDisc.position.copy(camera.position).add(_v.copy(SUN_DIR).multiplyScalar(1000));sunDisc.lookAt(camera.position);
   sun.target.position.set(camera.position.x,playerY,-25);

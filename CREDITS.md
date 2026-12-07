@@ -234,3 +234,8 @@ Le service worker sert désormais la page index.html en « réseau d'abord » (c
 - `assets/vendor/addons/` (GLTFLoader) n'est plus chargé par le jeu ; gardé pour `liberto-lab.html`.
 - Pictogrammes officiels (`*-officiel.svg`) utilisés dans les icônes d'alerte huile, gravillons, nid-de-poule, travaux et débris.
 - Service worker : cache v61. Tout le détail des choix et des questions ouvertes est dans `PASSATION-RETOUR.md`.
+
+## Retouches après la V2 (cache v62)
+
+- Motos (joueur et rivaux) et véhicules du trafic affichés 20 % plus gros que les tailles de la passation (2,04 m pour les motos ; largeurs des véhicules × 1,2).
+- Les collines du fond ne tournent plus avec les virages : décor lointain immobile.
