@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Green Master Back-office</title>
-<meta name="claude:search" content="Back-office du jeu Green Master de Liberty Rider pour le stand du salon de Lyon. La page lit le Google Sheet des parties, affiche les participants, leurs e-mails et consentements, les classements, permet de copier ou télécharger les e-mails, de tirer au sort un gagnant du jeu-concours et de poser des questions à Claude sur les données. Tableau de bord vert et blanc aux couleurs de Liberty Rider.">
+<meta name="claude:search" content="Back-office du jeu Green Master de Liberty Rider pour le stand du salon de Lyon. La page lit le Google Sheet des parties, affiche les vrais participants (prénom et e-mail) avec leurs consentements, les parties Team Liberty et invités à part, les classements, permet de copier ou télécharger les e-mails, de tirer au sort un gagnant du jeu-concours, de remettre le Sheet à zéro avant le salon et de poser des questions à Claude sur les données. Tableau de bord vert et blanc aux couleurs de Liberty Rider.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@500;600;700&family=Arimo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -120,36 +120,47 @@ textarea{width:100%;min-height:160px;border:1px solid var(--lunaire2);border-rad
 <div class="banner info" id="status"><b>Connexion au Google Sheet…</b><span>Quand Claude te le demande, autorise « Google Sheets » : la page lit les parties avec ton compte Google.</span></div>
 
 <div class="kpis">
-  <div class="kpi"><div class="n" id="kParties">–</div><div class="l">parties jouées</div></div>
-  <div class="kpi"><div class="n" id="kVisiteurs">–</div><div class="l">visiteurs (jeu-concours)</div></div>
-  <div class="kpi"><div class="n" id="kEmails">–</div><div class="l">e-mails uniques</div></div>
-  <div class="kpi"><div class="n" id="kMarketing">–</div><div class="l">consentements marketing</div></div>
+  <div class="kpi"><div class="n" id="kVisiteurs">–</div><div class="l">participants (prénom + e-mail)</div></div>
+  <div class="kpi"><div class="n" id="kMarketing">–</div><div class="l">acceptent d'être recontactés</div></div>
+  <div class="kpi"><div class="n" id="kParties">–</div><div class="l">parties des participants</div></div>
+  <div class="kpi"><div class="n" id="kEmails">–</div><div class="l">parties sans e-mail (ignorées)</div></div>
   <div class="kpi"><div class="n" id="kTeam">–</div><div class="l">parties Team Liberty</div></div>
   <div class="kpi"><div class="n" id="kGuests">–</div><div class="l">parties Invités</div></div>
 </div>
 
 <div class="tabs" role="tablist">
   <button class="tab on" data-tab="participants" type="button">Participants</button>
+  <button class="tab" data-tab="others" type="button">Team et invités</button>
   <button class="tab" data-tab="emails" type="button">E-mails</button>
   <button class="tab" data-tab="draw" type="button">Tirage au sort</button>
   <button class="tab" data-tab="boards" type="button">Classements</button>
   <button class="tab" data-tab="wheel" type="button">Roue et cadeaux</button>
   <button class="tab" data-tab="claude" type="button">Parler à Claude</button>
+  <button class="tab" data-tab="reset" type="button">Remise à zéro</button>
 </div>
 
 <section class="panel on" id="p-participants">
   <h2>Participants</h2>
-  <p class="hint">Une ligne par partie. Les visiteurs du salon ont joué avec leur e-mail : ils sont inscrits au jeu-concours. La case « Marketing » est leur accord pour être recontactés.</p>
+  <p class="hint">Les vrais participants : les visiteurs qui ont joué avec leur prénom et leur e-mail. Une ligne par personne (meilleur score, nombre de parties). Team Liberty et invités sont à part, dans l'onglet suivant. La case « Marketing » est leur accord pour être recontactés.</p>
   <div class="toolbar">
     <input type="search" id="search" placeholder="Rechercher un prénom ou un e-mail" aria-label="Rechercher">
-    <button class="chip on" data-f="all" type="button">Tous</button>
-    <button class="chip" data-f="public" type="button">Visiteurs</button>
-    <button class="chip" data-f="team" type="button">Team Liberty</button>
-    <button class="chip" data-f="guest" type="button">Invités</button>
+    <button class="chip on" data-f="public" type="button">Tous les participants</button>
     <button class="chip" data-f="marketing" type="button">Marketing oui</button>
   </div>
-  <div class="tablewrap"><table id="tbl"><thead><tr><th>Date</th><th>Prénom</th><th>E-mail</th><th>Groupe</th><th>Marketing</th><th>Points</th><th>Dangers</th><th>Chutes</th><th>Temps</th><th>Cadeau roue</th><th>Flooz</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="tablewrap"><table id="tbl"><thead><tr><th>Rang</th><th>Prénom</th><th>E-mail</th><th>Marketing</th><th>Meilleur score</th><th>Parties</th><th>Dangers</th><th>Cadeau roue</th><th>Première partie</th></tr></thead><tbody id="tbody"></tbody></table></div>
   <p class="hint" id="tblInfo" style="margin-top:10px"></p>
+</section>
+
+<section class="panel" id="p-others">
+  <h2>Team Liberty et invités</h2>
+  <p class="hint">Les parties jouées avec l'e-mail « liberty » (équipe) ou « invité » (amis). Elles ne comptent ni pour le jeu-concours, ni pour le classement Green Master.</p>
+  <div class="toolbar">
+    <button class="chip on" data-o="team" type="button">Team Liberty</button>
+    <button class="chip" data-o="guest" type="button">Invités</button>
+    <button class="chip" data-o="noemail" type="button">Visiteurs sans e-mail</button>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Prénom</th><th>Points</th><th>Dangers</th><th>Chutes</th><th>Temps</th><th>Cadeau roue</th><th>Flooz</th></tr></thead><tbody id="obody"></tbody></table></div>
+  <p class="hint" id="oInfo" style="margin-top:10px"></p>
 </section>
 
 <section class="panel" id="p-emails">
@@ -187,7 +198,7 @@ textarea{width:100%;min-height:160px;border:1px solid var(--lunaire2);border-rad
   <h2>Classements</h2>
   <p class="hint">Les mêmes classements que dans le jeu, 20 premiers.</p>
   <div class="boards">
-    <div class="board"><h3>Green Master (visiteurs)</h3><ol id="bPublic"></ol></div>
+    <div class="board"><h3>Green Master (participants)</h3><ol id="bPublic"></ol></div>
     <div class="board"><h3>Team Liberty</h3><ol id="bTeam"></ol></div>
     <div class="board"><h3>Invités</h3><ol id="bGuest"></ol></div>
   </div>
@@ -215,6 +226,14 @@ textarea{width:100%;min-height:160px;border:1px solid var(--lunaire2);border-rad
   </div>
 </section>
 
+<section class="panel" id="p-reset">
+  <h2>Remise à zéro avant le salon</h2>
+  <p class="hint">Vide les onglets Parties, Team Liberty, Invités et Tirages du Google Sheet (les en-têtes et la Config restent). Les lignes sont d'abord copiées dans l'onglet « Archive » du Sheet, sauf si tu décoches la case. Le jeu et cette page repartent de zéro aussitôt.</p>
+  <div class="row" style="margin-bottom:10px"><label class="chip"><input type="checkbox" id="rsArchive" checked> Archiver les parties avant d'effacer</label></div>
+  <div class="row"><input id="rsConfirm" placeholder="Tape REMISE A ZERO pour confirmer" aria-label="Confirmation" style="flex:1;min-width:240px;border:1px solid var(--lunaire2);border-radius:999px;padding:10px 16px;font:inherit;background:var(--lunaire)"><button class="btn orange" id="rsBtn" type="button" disabled>Tout effacer</button></div>
+  <p class="hint" id="rsMsg" style="margin-top:10px"></p>
+</section>
+
 <p class="foot">Données collectées par le jeu Green Master sur le stand : prénom, e-mail, participation au jeu-concours (automatique en jouant avec son e-mail), accord marketing (case à cocher), score. Les adresses servent au tirage et, avec accord, à recontacter. Contact RGPD et règlement : onglet Config du Sheet.</p>
 </div>
 
@@ -226,7 +245,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let mcp=null,downloads=null,sample=null;
 let rows={public:[],team:[],guest:[]},config={},winners=[],lastSync=null,loadErr=null;
-let filter='all',query='',emailMode='all',lastWinner=null;
+let filter='public',otherMode='team',query='',emailMode='all',lastWinner=null;
 
 /* ---------- lecture du Sheet ---------- */
 function parse(values){
@@ -268,8 +287,9 @@ async function load(){
 }
 
 /* ---------- calculs ---------- */
-const uniqueVisitors=()=>{const m=new Map();for(const r of rows.public){if(!r.validEmail)continue;if(!m.has(r.emailN))m.set(r.emailN,r);}return [...m.values()];};
-const marketingVisitors=()=>{const m=new Map();for(const r of rows.public){if(r.validEmail&&r.marketing&&!m.has(r.emailN))m.set(r.emailN,r);}return [...m.values()];};
+const realRows=()=>rows.public.filter(r=>r.validEmail&&String(r.name).trim());
+const uniqueVisitors=()=>{const m=new Map();for(const r of realRows()){const p=m.get(r.emailN);if(!p){m.set(r.emailN,Object.assign({parties:1,first:r.date,marketing:r.marketing},r));}else{p.parties++;p.marketing=p.marketing||r.marketing;if(r.pts>p.pts){p.pts=r.pts;p.reports=r.reports;p.total=r.total;p.time=r.time;}if(!p.gift&&r.gift)p.gift=r.gift;}}return [...m.values()];};
+const marketingVisitors=()=>uniqueVisitors().filter(r=>r.marketing);
 const sortBoard=a=>a.slice().sort((x,y)=>y.pts-x.pts||y.reports-x.reports||x.time-y.time);
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
 const dateKey=r=>String(r.date||'');
@@ -277,23 +297,22 @@ function eligible(excludePrev){const prev=new Set(excludePrev?winners.map(w=>w.e
 
 /* ---------- rendu ---------- */
 function render(){
-  const all=[...rows.public,...rows.team,...rows.guest];
-  $('kParties').textContent=all.length;$('kVisiteurs').textContent=uniqueVisitors().length;
-  const em=new Set(all.filter(r=>r.validEmail).map(r=>r.emailN));$('kEmails').textContent=em.size;
+  $('kParties').textContent=realRows().length;$('kVisiteurs').textContent=uniqueVisitors().length;
+  $('kEmails').textContent=rows.public.length-realRows().length;
   $('kMarketing').textContent=marketingVisitors().length;$('kTeam').textContent=rows.team.length;$('kGuests').textContent=rows.guest.length;
-  renderTable();renderEmails();renderDraw();renderBoards();renderGifts();
+  renderTable();renderOthers();renderEmails();renderDraw();renderBoards();renderGifts();
 }
 function renderTable(){
-  let list=[];
-  const tag=(arr,g)=>arr.map(r=>Object.assign({g},r));
-  if(filter==='all'||filter==='marketing')list=[...tag(rows.public,'public'),...tag(rows.team,'team'),...tag(rows.guest,'guest')];
-  else list=tag(rows[filter],filter);
+  let list=sortBoard(uniqueVisitors());
   if(filter==='marketing')list=list.filter(r=>r.marketing);
   const q=query.trim().toLowerCase();if(q)list=list.filter(r=>String(r.name).toLowerCase().includes(q)||r.emailN.includes(q));
-  list.sort((a,b)=>dateKey(b).localeCompare(dateKey(a)));
-  const G={public:'<span class="pill pub">Visiteur</span>',team:'<span class="pill team">Team</span>',guest:'<span class="pill guest">Invité</span>'};
-  $('tbody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+G[r.g]+'</td><td>'+(r.g==='public'?(r.marketing?'<span class="pill yes">oui</span>':'<span class="pill no">non</span>'):'')+'</td><td class="num">'+r.pts+'</td><td class="num">'+r.reports+'/'+r.total+'</td><td class="num">'+r.crashes+'</td><td class="num">'+fmtT(r.time)+'</td><td>'+esc(r.gift)+'</td><td class="num">'+r.flooz+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">Aucune partie.</td></tr>';
-  $('tblInfo').textContent=list.length+' partie'+(list.length>1?'s':'')+(q?' pour « '+query+' »':'');
+  $('tbody').innerHTML=list.map((r,i)=>'<tr><td class="num">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.emailN)+'</td><td>'+(r.marketing?'<span class="pill yes">oui</span>':'<span class="pill no">non</span>')+'</td><td class="num">'+r.pts+'</td><td class="num">'+r.parties+'</td><td class="num">'+r.reports+'/'+r.total+'</td><td>'+esc(r.gift)+'</td><td>'+esc(r.first)+'</td></tr>').join('')||'<tr><td colspan="9" class="empty">Aucun participant pour l’instant.</td></tr>';
+  $('tblInfo').textContent=list.length+' participant'+(list.length>1?'s':'')+(q?' pour « '+query+' »':'');
+}
+function renderOthers(){
+  const list=(otherMode==='team'?rows.team:otherMode==='guest'?rows.guest:rows.public.filter(r=>!(r.validEmail&&String(r.name).trim()))).slice().sort((a,b)=>dateKey(b).localeCompare(dateKey(a)));
+  $('obody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td class="num">'+r.pts+'</td><td class="num">'+r.reports+'/'+r.total+'</td><td class="num">'+r.crashes+'</td><td class="num">'+fmtT(r.time)+'</td><td>'+esc(r.gift)+'</td><td class="num">'+r.flooz+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">Aucune partie.</td></tr>';
+  $('oInfo').textContent=list.length+' partie'+(list.length>1?'s':'');
 }
 function emailList(){return (emailMode==='marketing'?marketingVisitors():uniqueVisitors()).map(r=>r.emailN);}
 function renderEmails(){const l=emailList();$('emBox').value=l.join('\n');$('emCount').textContent=l.length+' adresse'+(l.length>1?'s':'');}
@@ -303,7 +322,7 @@ function renderDraw(){
   $('winList').innerHTML=winners.map(w=>'<li><b>'+esc(w.name)+'</b> · '+esc(w.email)+' · '+esc(w.date)+(w.by?' · tiré par '+esc(w.by):'')+'</li>').join('')||'<li class="empty">Aucun gagnant enregistré.</li>';
 }
 function boardHtml(arr){return sortBoard(arr).slice(0,20).map((e,i)=>'<li><span class="rank '+(i<3?'r'+(i+1):'')+'">'+(i+1)+'</span><span class="nm">'+esc(e.name)+'</span><span class="pt">'+e.pts+' pts</span></li>').join('')||'<div class="empty">Aucune partie.</div>';}
-function renderBoards(){$('bPublic').innerHTML=boardHtml(rows.public);$('bTeam').innerHTML=boardHtml(rows.team);$('bGuest').innerHTML=boardHtml(rows.guest);}
+function renderBoards(){$('bPublic').innerHTML=boardHtml(realRows());$('bTeam').innerHTML=boardHtml(rows.team);$('bGuest').innerHTML=boardHtml(rows.guest);}
 function renderGifts(){
   const all=[...rows.public,...rows.team,...rows.guest];const count={};all.forEach(r=>{if(r.gift)count[r.gift]=(count[r.gift]||0)+1;});
   const gifts=[];for(let i=1;i<=8;i++)gifts.push(config['cadeau'+i]||('Cadeau '+i+' (à renseigner dans Config)'));
@@ -314,6 +333,22 @@ function renderGifts(){
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab));try{localStorage.setItem('gm_bo_tab',b.dataset.tab);}catch(e){}}));
 try{const t=localStorage.getItem('gm_bo_tab');if(t&&$('p-'+t))document.querySelector('.tab[data-tab="'+t+'"]').click();}catch(e){}
 document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderTable();}));
+document.querySelectorAll('.chip[data-o]').forEach(b=>b.addEventListener('click',()=>{otherMode=b.dataset.o;document.querySelectorAll('.chip[data-o]').forEach(x=>x.classList.toggle('on',x===b));renderOthers();}));
+/* remise à zéro */
+$('rsConfirm').addEventListener('input',e=>{$('rsBtn').disabled=e.target.value.trim().toUpperCase().replace(/\s+/g,' ')!=='REMISE A ZERO';});
+$('rsBtn').addEventListener('click',async()=>{
+  if(!mcp)return;$('rsBtn').disabled=true;$('rsMsg').textContent='Remise à zéro en cours…';
+  try{
+    const stamp=new Date().toLocaleString('fr-FR');
+    if($('rsArchive').checked){
+      const vals=[];for(const g of ['public','team','guest']){const tab=TABS[g];const raw=await readTab(tab);raw.slice(1).filter(r=>r&&r[1]).forEach(r=>vals.push([stamp,tab,...r.slice(0,15)]));}
+      if(vals.length)await mcp.callTool(SERVER,'append_values',{spreadsheetId:SHEET_ID,range:'Archive!A1',values:vals},{cache:false});
+    }
+    await mcp.callTool(SERVER,'batch_clear_values',{spreadsheetId:SHEET_ID,ranges:['Parties!A2:O5000','Team Liberty!A2:O5000','Invités!A2:O5000','Tirages!A2:E500']},{cache:false});
+    $('rsConfirm').value='';$('rsMsg').textContent='Sheet remis à zéro'+($('rsArchive').checked?' (parties archivées dans l’onglet Archive).':'.');
+    await load();
+  }catch(e){const [,t,x]=errCopy(e);$('rsMsg').textContent='Échec : '+t+' '+x;$('rsBtn').disabled=false;}
+});
 $('search').addEventListener('input',e=>{query=e.target.value;renderTable();});
 $('emAll').addEventListener('click',()=>{emailMode='all';$('emAll').classList.add('on');$('emMk').classList.remove('on');renderEmails();});
 $('emMk').addEventListener('click',()=>{emailMode='marketing';$('emMk').classList.add('on');$('emAll').classList.remove('on');renderEmails();});
@@ -355,15 +390,15 @@ const turns=[];let ctl=null;
 function addMsg(kind,text){const d=document.createElement('div');d.className='msg '+kind;d.textContent=text;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
 function dataBrief(){
   const v=uniqueVisitors(),m=marketingVisitors();
-  const top=sortBoard(rows.public).slice(0,10).map((r,i)=>(i+1)+'. '+r.name+' '+r.pts+' pts ('+r.date+')').join('\n');
-  return 'Aujourd’hui : '+new Date().toLocaleString('fr-FR')+'. Parties visiteurs : '+rows.public.length+' ; visiteurs uniques avec e-mail (inscrits au jeu-concours) : '+v.length+' ; dont consentement marketing : '+m.length+' ; parties Team Liberty : '+rows.team.length+' ; parties Invités : '+rows.guest.length+' ; gagnants déjà tirés : '+(winners.map(w=>w.name).join(', ')||'aucun')+'.\nTop 10 visiteurs :\n'+top;
+  const top=sortBoard(realRows()).slice(0,10).map((r,i)=>(i+1)+'. '+r.name+' '+r.pts+' pts ('+r.date+')').join('\n');
+  return 'Aujourd’hui : '+new Date().toLocaleString('fr-FR')+'. Parties des participants (prénom + e-mail) : '+realRows().length+' ; participants uniques (inscrits au jeu-concours) : '+v.length+' ; dont consentement marketing : '+m.length+' ; parties Team Liberty : '+rows.team.length+' ; parties Invités : '+rows.guest.length+' ; gagnants déjà tirés : '+(winners.map(w=>w.name).join(', ')||'aucun')+'.\nTop 10 visiteurs :\n'+top;
 }
 const RULES='Tu es l’assistant du back-office Green Master, le jeu de Liberty Rider sur son stand du salon moto de Lyon. Tu réponds en français, de façon courte et concrète, à l’équipe Liberty Rider. Les données viennent du Google Sheet des parties ; utilise les outils pour chercher, lister, compter ou tirer au sort, et n’invente jamais un nom, un e-mail ou un chiffre. Tu ne peux pas envoyer d’e-mails : quand on te demande d’envoyer quelque chose, prépare le texte et dis que l’équipe l’enverra depuis son outil mail. Les visiteurs ont accepté le jeu-concours en jouant avec leur e-mail ; seuls ceux avec « marketing : oui » peuvent être recontactés pour des offres.';
 const tools=[
-  {name:'stats',description:'Renvoie les compteurs : parties par groupe, visiteurs uniques, consentements marketing, cadeaux sortis, gagnants déjà tirés.',execute:()=>({parties:{visiteurs:rows.public.length,team:rows.team.length,invites:rows.guest.length},visiteurs_uniques:uniqueVisitors().length,consentement_marketing:marketingVisitors().length,gagnants:winners,cadeaux:(()=>{const c={};[...rows.public,...rows.team,...rows.guest].forEach(r=>{if(r.gift)c[r.gift]=(c[r.gift]||0)+1;});return c;})()})},
+  {name:'stats',description:'Renvoie les compteurs : parties par groupe, visiteurs uniques, consentements marketing, cadeaux sortis, gagnants déjà tirés.',execute:()=>({parties:{participants:realRows().length,sans_email_ignorees:rows.public.length-realRows().length,team:rows.team.length,invites:rows.guest.length},visiteurs_uniques:uniqueVisitors().length,consentement_marketing:marketingVisitors().length,gagnants:winners,cadeaux:(()=>{const c={};[...rows.public,...rows.team,...rows.guest].forEach(r=>{if(r.gift)c[r.gift]=(c[r.gift]||0)+1;});return c;})()})},
   {name:'list_emails',description:'Liste les e-mails uniques des visiteurs avec prénom, consentement marketing et points. marketing_only=true ne garde que ceux qui acceptent d’être recontactés. Renvoie au plus 400 lignes.',inputSchema:{type:'object',properties:{marketing_only:{type:'boolean'}}},execute:i=>(i.marketing_only?marketingVisitors():uniqueVisitors()).slice(0,400).map(r=>({prenom:r.name,email:r.emailN,marketing:r.marketing,points:r.pts,date:r.date}))},
   {name:'search',description:'Cherche des parties par prénom ou e-mail (sous-chaîne, insensible à la casse) dans tous les groupes. Renvoie jusqu’à 50 parties.',inputSchema:{type:'object',properties:{q:{type:'string'}},required:['q']},execute:i=>{const q=String(i.q||'').toLowerCase();const out=[];for(const g of ['public','team','guest'])for(const r of rows[g]){if(String(r.name).toLowerCase().includes(q)||r.emailN.includes(q))out.push({groupe:g,prenom:r.name,email:r.emailN,points:r.pts,dangers:r.reports+'/'+r.total,chutes:r.crashes,temps:fmtT(r.time),cadeau:r.gift,date:r.date});if(out.length>=50)break;}return out;}},
-  {name:'top',description:'Classement d’un groupe : board = "public" (visiteurs), "team" (Team Liberty) ou "guest" (invités) ; n = nombre de lignes (max 50).',inputSchema:{type:'object',properties:{board:{type:'string'},n:{type:'number'}},required:['board']},execute:i=>{const b=['public','team','guest'].includes(i.board)?i.board:'public';return sortBoard(rows[b]).slice(0,Math.min(50,+i.n||10)).map((r,k)=>({rang:k+1,prenom:r.name,points:r.pts,dangers:r.reports,temps:fmtT(r.time),date:r.date}));}},
+  {name:'top',description:'Classement d’un groupe : board = "public" (visiteurs), "team" (Team Liberty) ou "guest" (invités) ; n = nombre de lignes (max 50).',inputSchema:{type:'object',properties:{board:{type:'string'},n:{type:'number'}},required:['board']},execute:i=>{const b=['public','team','guest'].includes(i.board)?i.board:'public';return sortBoard(b==='public'?realRows():rows[b]).slice(0,Math.min(50,+i.n||10)).map((r,k)=>({rang:k+1,prenom:r.name,points:r.pts,dangers:r.reports,temps:fmtT(r.time),date:r.date}));}},
   {name:'draw_winner',description:'Tire au sort un gagnant du jeu-concours parmi les visiteurs inscrits avec un e-mail valide (une chance par personne, gagnants déjà tirés exclus). Le tirage s’affiche aussi à l’écran. À n’appeler que si l’utilisateur demande un tirage.',execute:async()=>{document.querySelector('.tab[data-tab="draw"]').click();const w=await runDraw(true);if(!w)throw new Error('Aucun inscrit éligible.');return {prenom:w.name,email:w.emailN,points:w.pts,date:w.date,note:'Clique « Enregistrer ce gagnant dans le Sheet » pour le garder.'};}}
 ];
 async function ask(q){

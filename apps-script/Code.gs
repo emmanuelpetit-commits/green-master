@@ -33,8 +33,10 @@ function readTab_(mode){
   const head = rows[0].map(String);
   return rows.slice(1).filter(r => r[1]).map(r => { const o = {}; head.forEach((h, i) => o[h] = r[i]); return o; });
 }
+// Classement Green Master : seulement les vrais participants (prénom + e-mail valide) ; Team et invités sur leurs propres classements
+function isReal_(e){ return String(e.name || '').trim() !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e.email || '').trim()); }
 function board_(mode){
-  return readTab_(mode)
+  return readTab_(mode).filter(e => mode !== 'public' || isReal_(e))
     .map(e => ({ name: String(e.name), pts: Number(e.pts) || 0, reports: Number(e.reports) || 0, time: Number(e.time) || 0, id: String(e.id || ''), gift: String(e.gift || '') }))
     .sort((a, b) => b.pts - a.pts || b.reports - a.reports || a.time - b.time).slice(0, 50);
 }
