@@ -393,7 +393,7 @@ button.go:disabled,#title button.go:disabled{font-size:13px;background:#6C6A69}
   <div id="iosHelp" class="hidden"><div class="box"><b>Installer sur iPhone</b><ol><li>Touche le bouton <b>Partager</b> de Safari (le carré avec une flèche).</li><li>Choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Touche <b>Ajouter</b>, puis ouvre Green Master depuis l'écran d'accueil.</li></ol><button class="pill" id="iosClose">Compris</button></div></div>
   <button id="adminBtn" title="" aria-label="Inscrits et scores"></button>
   <button id="demoBtn" title="" aria-label="Mode démo"></button>
-  <div class="credits">Pictos et logos : Liberty Rider · Illustrations : Liberty Rider · Modèles 3D : créés pour le jeu d'après la charte · Textures : ambientCG (CC0) · Sons : Epidemic Sound · Three.js (MIT)</div>
+  <div class="credits">Pictos et logos : Liberty Rider · Illustrations : Liberty Rider · Dessins 2D : Fabien Thang, Liberty Rider · Textures : ambientCG (CC0) · Sons : Epidemic Sound · Three.js (MIT)</div>
 </div>
 <div id="result" class="overlay hidden">
   <div class="impact">
@@ -467,13 +467,10 @@ button.go:disabled,#title button.go:disabled{font-size:13px;background:#6C6A69}
   </div>
 </div></div>
 <script type="importmap">
-{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/addons/"}}
+{"imports":{"three":"./assets/vendor/three.module.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const MODELS_B64={};   // plus de modèles externes : tout est construit dans le code
-function b64buf(b){const t=atob(b);const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer;}
 /* ---------- configuration du stand (à compléter) ---------- */
 const CONFIG={adminCode:'GM2026',   // code demandé pour ouvrir le menu développement (5 clics sur le logo) : à changer avant le stand
   sheetUrl:'https://script.google.com/macros/s/AKfycbyYPqcL36D3UYXeNl70WFxU4VQKzOqGrhaCPw4Uaap4TQcL5q-7KPdDuLp1rAurhtConw/exec',sheetViewUrl:'https://docs.google.com/spreadsheets/d/1pn7KgT50j1GO1pSNmi4fOv31EYHw9455-dJmfE7zOaQ/edit',
@@ -521,11 +518,11 @@ const COL={
 };
 const SPR={
   pine:{w:0.35,h:0.9},tree:{w:0.45,h:0.8},bush:{w:0.3,h:0.22,solid:false},palm:{w:0.4,h:0.95},
-  sign:{w:0.22,h:0.4},rock:{w:0.3,h:0.3},chevron:{w:0.2,h:0.3,solid:false},billboard:{w:0.7,h:0.5},finish:{w:2.4,h:0.5,solid:false},start:{w:2.4,h:0.5,solid:false}
+  sign:{w:0.22,h:0.4},turnsign:{w:0.12,h:0.5},rock:{w:0.3,h:0.3},chevron:{w:0.2,h:0.3,solid:false},billboard:{w:0.7,h:0.5},finish:{w:2.4,h:0.5,solid:false},start:{w:2.4,h:0.5,solid:false}
 };
 const RIVALS=[
   {name:'Biff',color:'#E84C2E',jacket:'#2b2b2b',helmet:'#f2f2f2',base:0.86,report:0.55},
-  {name:'Natasha',color:'#4383E7',jacket:'#141414',helmet:'#ffd23f',base:0.95,report:0.85,lead:true},
+  {name:'Natasha',color:'#F5B72B',jacket:'#141414',helmet:'#ffd23f',base:0.95,report:0.85,lead:true},   // Ambre : l'Azur est réservé au joueur (casque de Liberto)
   {name:'Ikeda',color:'#F090BB',jacket:'#333',helmet:'#111',base:0.89,report:0.6},
   {name:'Léo',color:'#37A67E',jacket:'#1b1b1b',helmet:'#17a84a',base:0.83,report:0.45},
   {name:'Slater',color:'#6369D0',jacket:'#222',helmet:'#f2f2f2',base:0.95,report:0.9,lead:true},
@@ -630,7 +627,7 @@ function placeHazards(){
   let i=200;
   while(i<N-300){
     if(Math.abs(segments[i].curve)>=4){let j=i;while(j<N-1&&Math.abs(segments[j].curve)>=4)j++;
-      if(j-i>=30){const dir=Math.sign(segments[i].curve);copAlerts.push({type:'turn',seg:i,dir});for(let k=i;k<j;k+=6)segments[k].sprites.push({type:'chevron',offset:-dir*1.5,dir});}
+      if(j-i>=30){const dir=Math.sign(segments[i].curve);copAlerts.push({type:'turn',seg:i,dir});for(let k=i;k<j;k+=6)segments[k].sprites.push({type:'chevron',offset:-dir*1.5,dir});segments[i-55].sprites.push({type:'turnsign',offset:1.45});}
       i=j+100;
     }else i++;
   }
@@ -1283,11 +1280,6 @@ const xs=new Float32Array(drawDist+2),ys=new Float32Array(drawDist+2),zs=new Flo
 let zOff=0;
 
 /* ---------- assets ---------- */
-const loader=new GLTFLoader();
-const MODELS={};
-const CAR_KINDS=['sedan','sedan-sports','suv','van','truck','taxi','police','delivery','hatchback-sports'];
-const TREE_SETS={pine:['tree_pineTallA','tree_pineDefaultA','tree_pineRoundA'],tree:['tree_default','tree_oak','tree_detailed'],bush:['plant_bushLarge'],palm:['tree_palmTall','tree_palmBend'],sign:['sign'],rock:['rock_largeA','rock_tallA']};
-const TREE_SCALE={pine:7.5,tree:7,bush:5,palm:7,sign:3.5,rock:4};
 let assetsReady=false;
 const LR_BRAND={offworks:'brand/icons/off-travaux.png',offstalled:'brand/icons/off-voiture.png',offrain:'brand/icons/off-pluie.png',pts:'brand/icons/prevention-light.png',logoWhite:'brand/lr-logo-horizontal-blanc.png',logoRed:'brand/lr-logo-horizontal-couleur.png',logoDark:'brand/lr-logo-horizontal-noir.png'};
 const LR_ICONS={turn:'lr-virage-dangereux.svg',cross:'lr-intersection.svg',pothole:'lr-nid-de-poule.svg',debris:'lr-route-deformee.svg',community:'lr-danger-communautaire.svg',add:'lr-add-danger.svg',fatigue:'lr-fatigue.svg',radar:'lr-radar.svg'};
@@ -1298,227 +1290,73 @@ const partnerImg={};
 function loadPartners(){return Promise.all(PARTNERS.map(p=>new Promise(res=>{const im=new Image();im.onload=()=>{partnerImg[p.key]=im;res();};im.onerror=()=>res();im.src='assets/brand/partners/'+p.file;})));}
 function loadIcon(key){return new Promise(res=>{const im=new Image();im.onload=()=>{lrImg[key]=im;res();};im.onerror=()=>res();im.src='assets/'+(LR_ICONS[key]?'icons/'+LR_ICONS[key]:LR_BRAND[key]);});}
 async function loadAssets(){
-  await Promise.all([...[...Object.keys(LR_ICONS),...Object.keys(LR_BRAND)].map(loadIcon),loadPartners()]);
-  const names=[];   // tous les modèles 3D sont maintenant construits dans le code, à la charte
-  const res=await Promise.all(names.map(n=>new Promise((ok,err)=>loader.parse(b64buf(MODELS_B64[n]),'assets/models/',ok,err))));
-  names.forEach((n,i)=>{const s=res[i].scene;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;}});MODELS[n]=s;});
-  for(const n of names){if(n!=='motorcycle')toonify(MODELS[n],{angle:32});}
-  const toPal=c=>{const h={};c.getHSL(h);const deg=h.h*360;if(h.s<0.18)return h.l>0.55?'#DFD9D2':'#6C6A69';if(deg>=70&&deg<200)return '#37A67E';if(deg>=200&&deg<260)return '#4383E7';return h.l<0.3?'#611C35':'#F5B72B';};
-  for(const n of names){if(n.startsWith('nature-'))MODELS[n].traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.material.map)o.material.color.set(toPal(o.material.color));});}
+  await Promise.all([...[...Object.keys(LR_ICONS),...Object.keys(LR_BRAND)].map(loadIcon),loadPartners(),loadSprites()]);
   assetsReady=true;
 }
-function hueOf(hex){const c=new THREE.Color(hex);const h={};c.getHSL(h);return h.h*360;}
-let bikeTexBase=null;
-function bikeTexture(hex){
-  const src=bikeTexBase;const deg=hueOf(hex);
-  const c=document.createElement('canvas');c.width=src.image.width;c.height=src.image.height;const g=c.getContext('2d');
-  const hsl={};new THREE.Color(hex).getHSL(hsl);const br=Math.min(1.25,Math.max(0.6,0.55+hsl.l*0.95));
-  g.drawImage(src.image,0,0);
-  try{const im=g.getImageData(0,0,c.width,c.height),d=im.data,col=new THREE.Color(hex),cr=Math.round(Math.pow(col.r,1/2.2)*255),cg=Math.round(Math.pow(col.g,1/2.2)*255),cb=Math.round(Math.pow(col.b,1/2.2)*255);
-    const hx=parseInt(hex.slice(1),16),R0=hx>>16&255,G0=hx>>8&255,B0=hx&255;
-    for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/510,sat=mx===mn?0:(mx-mn)/(l>0.5?510-mx-mn:mx+mn);
-      if(sat>0.32&&l>0.18&&l<0.85){d[i]=R0;d[i+1]=G0;d[i+2]=B0;}else if(l<0.2){d[i]=36;d[i+1]=33;d[i+2]=33;}else if(l<0.62){d[i]=96;d[i+1]=96;d[i+2]=96;}else{d[i]=255;d[i+1]=255;d[i+2]=255;}}
-    g.putImageData(im,0,0);}catch(e){}
-  const t=new THREE.CanvasTexture(c);t.flipY=src.flipY;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=src.wrapS;t.wrapT=src.wrapT;t.minFilter=THREE.LinearMipmapLinearFilter;return t;
-}
-function makeRider(jacket,helmet){
-  // bike forward is -z ; rider sits on the seat, leaning forward to the handlebars
-  const g=new THREE.Group();
-  const jm=new THREE.MeshStandardMaterial({color:jacket,roughness:0.65});
-  const hm=new THREE.MeshStandardMaterial({color:helmet,roughness:0.3,metalness:0.1});
-  const sk=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:0.9});
-  const wm=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:0.7});
-  const cap=(mat,r,len)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);
-  const hips=cap(jm,0.17,0.14);hips.position.set(0,0.86,0.02);hips.rotation.z=Math.PI/2;g.add(hips);
-  const torso=cap(jm,0.21,0.34);torso.position.set(0,1.12,-0.14);torso.rotation.x=-0.55;g.add(torso);
-  const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.1,0.44),wm);stripe.position.set(0,1.1,-0.13);stripe.rotation.x=-0.55;g.add(stripe);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,18,14),hm);head.position.set(0,1.5,-0.4);g.add(head);
-  const visor=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.1,0.08),sk);visor.position.set(0,1.5,-0.58);g.add(visor);
-  const arms={},legs={};
-  for(const s of [-1,1]){
-    const piv=new THREE.Group();piv.position.set(s*0.27,1.33,-0.24);g.add(piv);
-    const arm=cap(jm,0.065,0.42);arm.position.set(0,-0.27,0);piv.add(arm);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),sk);hand.position.set(0,-0.56,0);piv.add(hand);
-    arms[s]=piv;
-    const hip=new THREE.Group();hip.position.set(s*0.2,0.84,0.02);g.add(hip);
-    const thigh=cap(jm,0.09,0.28);thigh.position.set(0,-0.21,0);hip.add(thigh);
-    const knee=new THREE.Group();knee.position.set(0,-0.42,0);hip.add(knee);
-    const shin=cap(jm,0.075,0.26);shin.position.set(0,-0.2,0);knee.add(shin);
-    const boot=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.11,0.3),sk);boot.position.set(0,-0.4,-0.05);knee.add(boot);
-    legs[s]={hip,knee};
-  }
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-  g.userData={arms,legs};
-  setRiderPose(g,{animT:0});
-  return g;
-}
-function setRiderPose(root,e){
-  const u=root.userData;const t=e.animT>0?e.animT:0;
-  for(const s of [-1,1]){
-    const a=u.arms[s];const waving=t>0&&e.anim==='wave'&&s===-1;
-    // repos : bras tendus vers le guidon ; signalement : bras gauche levé
-    a.rotation.set(waving?0.1:1.15,0,waving?s*2.5:s*0.12);
-    const l=u.legs[s];l.hip.rotation.set(1.0,0,s*0.08);l.knee.rotation.set(-1.55,0,0);
-  }
-}
-/* ---------- modèles 3D à la charte : formes rondes et gonflées, aplats, contour Anthracite épais (charte § 8) ---------- */
-const C3={ink:0x242121,gris:0x606060,ambre:0xF6B82B,blanc:0xFFFFFF,feu:0xE94C2E,azur:0x4384E8,majorelle:0x6369D1,rose:0xF191BC,prasin:0x37A77E,bordeaux:0x611C35,sable:0xDFD9D2,lunaire:0xF7FBFB};
-const flatVC=new THREE.MeshBasicMaterial({vertexColors:true});
-const hullMat=new THREE.MeshBasicMaterial({color:0x242121,side:THREE.BackSide});
-// forme « gonflée » : boîte aux angles très arrondis (super-ellipsoïde)
-function puff(w,h,d,e){e=e||0.42;const g=new THREE.SphereGeometry(1,16,10);const p=g.attributes.position;for(let i=0;i<p.count;i++){const f=v=>Math.sign(v)*Math.pow(Math.abs(v),e);p.setXYZ(i,f(p.getX(i))*w/2,f(p.getY(i))*h/2,f(p.getZ(i))*d/2);}g.computeVertexNormals();return g;}
-function part(geo,color,pos,rot,scl,opt){return Object.assign({geo,color,pos:pos||[0,0,0],rot:rot||[0,0,0],scl:scl||[1,1,1]},opt||{});}
-// fusionne des pièces en deux maillages : les aplats (couleur par sommet) et le contour (coque retournée, épaisseur t)
-function buildParts(parts,t){
-  const pf=[],cf=[];const m=new THREE.Matrix4(),q=new THREE.Quaternion(),nm=new THREE.Matrix3(),v=new THREE.Vector3(),n=new THREE.Vector3(),c=new THREE.Color(),ink=new THREE.Color(0x242121);
-  for(const p of parts){
-    const g=p.geo;if(!g.attributes.normal)g.computeVertexNormals();
-    q.setFromEuler(new THREE.Euler(p.rot[0],p.rot[1],p.rot[2]));m.compose(new THREE.Vector3(...p.pos),q,new THREE.Vector3(...p.scl));nm.getNormalMatrix(m);
-    c.set(p.color);const P=g.attributes.position,N=g.attributes.normal,ix=g.index;const cnt=ix?ix.count:P.count;const th=p.t!=null?p.t:t;const hull=[];
-    for(let k=0;k<cnt;k++){const i=ix?ix.getX(k):k;
-      v.fromBufferAttribute(P,i).applyMatrix4(m);pf.push(v.x,v.y,v.z);cf.push(c.r,c.g,c.b);
-      if(th>0){n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();hull.push(v.x+n.x*th,v.y+n.y*th,v.z+n.z*th);}}
-    for(let k=0;k<hull.length;k+=9){pf.push(hull[k],hull[k+1],hull[k+2],hull[k+6],hull[k+7],hull[k+8],hull[k+3],hull[k+4],hull[k+5]);for(let r=0;r<3;r++)cf.push(ink.r,ink.g,ink.b);}
-  }
-  const grp=new THREE.Group();
-  const gf=new THREE.BufferGeometry();gf.setAttribute('position',new THREE.Float32BufferAttribute(pf,3));gf.setAttribute('color',new THREE.Float32BufferAttribute(cf,3));
-  const mf=new THREE.Mesh(gf,flatVC);mf.userData.toon=true;grp.add(mf);
-  return grp;
-}
-const G3={};function geo(k,f){return G3[k]||(G3[k]=f());}
-const gSphere=()=>geo('sph',()=>new THREE.SphereGeometry(1,20,14));
-const gCyl=()=>geo('cyl',()=>new THREE.CylinderGeometry(1,1,1,18,1));
-const gCone=()=>geo('cone',()=>{const g=new THREE.LatheGeometry([[0.001,-0.5],[0.94,-0.5],[1,-0.46],[0.97,-0.4],[0.17,0.38],[0.1,0.47],[0.001,0.5]].map(p=>new THREE.Vector2(p[0],p[1])),20);g.computeVertexNormals();return g;});
-const gCap=()=>geo('cap',()=>new THREE.CapsuleGeometry(1,2,6,14));
-const gSphL=()=>geo('sphL',()=>new THREE.SphereGeometry(1,10,6));
-const gCylL=()=>geo('cylL',()=>new THREE.CylinderGeometry(1,1,1,7,1));
-const gCapL=()=>geo('capL',()=>new THREE.CapsuleGeometry(1,2,3,9));
-const gConeL=()=>geo('coneL',()=>{const g=new THREE.LatheGeometry([[0.001,-0.5],[0.94,-0.5],[1,-0.44],[0.15,0.4],[0.001,0.5]].map(p=>new THREE.Vector2(p[0],p[1])),10);g.computeVertexNormals();return g;});
-const gTyre=()=>geo('tyre',()=>{const g=new THREE.TorusGeometry(0.64,0.36,8,20);g.rotateY(Math.PI/2);return g;});   // pneu d'axe X, rayon extérieur 1
-// roue de la charte : pneu gris #606060, jante Ambre, moyeu Anthracite (comme la moto officielle)
-function wheelParts(x,y,z,r,w,side){return [
-  part(gTyre(),C3.gris,[x,y,z],[0,0,0],[w,r,r]),
-  part(gSphere(),C3.ambre,[x+side*w*0.18,y,z],[0,0,0],[w*0.34,r*0.58,r*0.58],{t:0.012}),
-  part(gSphere(),C3.ink,[x+side*w*0.46,y,z],[0,0,0],[w*0.2,r*0.2,r*0.2],{t:0})];}
-
-/* moto : sportive de la charte (carénage à la couleur du pilote, jantes, fourche et bras oscillant Ambre, mécanique grise, bulle blanche) */
-function makeBike(color,jacket,helmet,isPlayer){
-  const root=new THREE.Group();const col=new THREE.Color(color).getHex();const T=0.02;
-  const parts=[
-    ...wheelParts(0,0.34,-0.74,0.34,0.2,1).slice(0,1),...wheelParts(0,0.34,0.72,0.34,0.22,1).slice(0,1),
-    part(gSphere(),C3.ambre,[0,0.34,-0.74],[0,0,0],[0.115,0.2,0.2],{t:0.012}),part(gSphere(),C3.ambre,[0,0.34,0.72],[0,0,0],[0.125,0.2,0.2],{t:0.012}),
-    part(gSphere(),C3.ink,[0,0.34,-0.74],[0,0,0],[0.14,0.07,0.07],{t:0}),part(gSphere(),C3.ink,[0,0.34,0.72],[0,0,0],[0.15,0.07,0.07],{t:0}),
-    // fourche et bras oscillant Ambre
-    part(gCyl(),C3.ambre,[0.15,0.66,-0.64],[0.32,0,0],[0.035,0.68,0.035]),part(gCyl(),C3.ambre,[-0.15,0.66,-0.64],[0.32,0,0],[0.035,0.68,0.035]),
-    part(gCyl(),C3.ambre,[0.14,0.37,0.44],[1.48,0,0],[0.04,0.58,0.04]),part(gCyl(),C3.ambre,[-0.14,0.37,0.44],[1.48,0,0],[0.04,0.58,0.04]),
-    // mécanique grise : moteur, échappement, guidon, repose-pieds
-    part(puff(0.36,0.4,0.6),C3.gris,[0,0.42,0.02]),
-    part(gCap(),C3.gris,[0.2,0.5,0.62],[1.35,0,0],[0.06,0.11,0.06]),
-    part(gCyl(),C3.gris,[0,1.0,-0.52],[0,0,Math.PI/2],[0.03,0.96,0.03]),
-    part(gCyl(),C3.gris,[0,0.24,-0.06],[0,0,Math.PI/2],[0.03,0.78,0.03]),
-    // carénage : sabot, réservoir, tête de fourche, garde-boue avant, coque arrière
-    part(puff(0.4,0.3,0.86,0.5),col,[0,0.36,-0.1]),
-    part(puff(0.46,0.36,0.74,0.55),col,[0,0.64,-0.24]),
-    part(puff(0.5,0.5,0.56,0.55),col,[0,0.84,-0.66]),
-    part(puff(0.2,0.14,0.56,0.6),col,[0,0.7,-0.76]),
-    part(puff(0.36,0.24,0.74,0.55),col,[0,0.66,0.62],[0.16,0,0]),
-    // bulle blanche et phare Ambre
-    part(puff(0.36,0.3,0.3,0.6),C3.blanc,[0,1.06,-0.62],[-0.5,0,0]),
-    part(puff(0.26,0.16,0.1,0.6),C3.ambre,[0,0.84,-0.94],[0,0,0],[1,1,1],{t:0.012})
-  ];
-  const bike=buildParts(parts,T);root.add(bike);
-  // Liberto : mêmes pièces et proportions que la charte (gants et chaussures blancs, membres de la couleur du casque)
-  const lib=makeLiberto('B',isPlayer?'#F5B72B':color,isPlayer?2048:1024);lib.scale.setScalar(1.15);lib.position.set(0,0.72,0.26);lib.rotation.x=0.1;root.add(lib);root.userData.liberto=lib;root.userData.bike=bike;
-  // feu stop : Bordeaux éteint, Rouge feu quand on freine
-  const lamp=new THREE.Mesh(puff(0.24,0.1,0.08,0.6),new THREE.MeshBasicMaterial({color:0x611C35}));lamp.position.set(0,0.74,1.0);lamp.userData.toon=true;root.add(lamp);
-  const lampO=new THREE.Mesh(puff(0.29,0.15,0.1,0.6),hullMat);lampO.position.set(0,0.74,0.985);lampO.userData.toon=true;root.add(lampO);
-  root.userData.brake={lamp,glow:{visible:false},on:false};
-  root.userData.shadow=groundShadow(0.5,1.15);root.add(root.userData.shadow);
-  return root;
-}
-let _glowTex=null;
-function glowTexture(){if(_glowTex)return _glowTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,80,80,1)');gr.addColorStop(0.35,'rgba(255,40,40,0.55)');gr.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);_glowTex=new THREE.CanvasTexture(c);return _glowTex;}
-function setBrakeLight(root,on){const b=root&&root.userData.brake;if(!b||b.on===on)return;b.on=on;b.lamp.material.color.set(on?0xE84C2E:0x611C35);b.glow.visible=false;}
-function animateRider(root,e){if(root.userData.liberto)animateLiberto(root.userData.liberto,e);else setRiderPose(root.userData.rider,e);}
-function groundShadow(rx,rz){const m=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x242121}));m.rotation.order='ZXY';m.rotation.set(-Math.PI/2,0,0);m.scale.set(rx,rz,1);m.position.y=0.03;m.userData.toon=true;return m;}
-function flatShadow(root){const sh=root.userData.shadow;if(sh){sh.rotation.z=-root.rotation.z;sh.visible=Math.abs(root.rotation.z)<0.9;}}
-/* voitures : carrosserie gonflée en aplat, vitres Azur, roues de la charte ; l'avant est vers +z */
-const CAR_SPEC={
-  'sedan':{len:2.55,body:0.56,cab:[-0.7,0.35],cabH:0.46,cols:['azur','majorelle','rose','bordeaux','lunaire']},
-  'sedan-sports':{len:2.55,body:0.5,cab:[-0.75,0.2],cabH:0.36,w:1.36,cols:['rose','majorelle','bordeaux','azur']},
-  'hatchback-sports':{len:2.6,body:0.52,cab:[-1.05,0.25],cabH:0.4,w:1.36,cols:['majorelle','rose','azur','lunaire']},
-  'suv':{len:2.7,body:0.62,cab:[-1.1,0.4],cabH:0.52,cols:['bordeaux','azur','majorelle','lunaire']},
-  'van':{len:2.75,body:0.62,cab:[-1.2,0.75],cabH:0.6,cols:['lunaire','rose','azur']},
-  'truck':{len:2.9,body:0.6,cab:[0.0,0.85],cabH:0.52,bed:true,cols:['bordeaux','azur','majorelle']},
-  'taxi':{len:2.6,body:0.56,cab:[-0.7,0.35],cabH:0.46,cols:['ambre'],top:'taxi'},
-  'police':{len:2.7,body:0.56,cab:[-0.7,0.35],cabH:0.46,cols:['blanc'],top:'police'},
-  'delivery':{len:3.1,body:0.6,cab:[0.55,1.2],cabH:0.5,box:true,cols:['lunaire']}
+/* ---------- sprites 2D : les 47 dessins validés par Fabien Thang (2 déc. 2026), affichés tels quels sur des plans qui font face à la caméra (passation § 4) ---------- */
+const SPRITE_DIR='assets/sprites/';
+const SPRITES={};   // clé → {tex, texF (miroir horizontal), aspect (largeur/hauteur), canvas}
+const FOLIAGE=[['#37A77E','#22795B']];   // CHOIX À VALIDER avec Fabien (§ 4.4) : feuillage passé en Prasin 600 pour que feuillus, sapins et buissons se détachent de l'herbe Prasin 500
+const TAIL_ON=[['rx="7" fill="#F6B82B"','rx="7" fill="#E94C2E"']];   // feu arrière : la pastille Ambre du centre de la coque passe en Rouge feu quand on freine
+const CAR_PAL={majorelle:null,azur:'#4384E8',rose:'#F191BC',bordeaux:'#611C35',prasin:'#37A77E',lunaire:'#F7FBFB'};   // une seule carrosserie dessinée (Majorelle), recolorée à la volée
+const SPRITE_FILES={   // clé : [fichier, hauteur du canvas en px, remplacements de couleur]
+  player:['01-motos/liberto-moto-dos.svg',1024],playerL:['01-motos/liberto-penche-gauche.svg',1024],playerR:['01-motos/liberto-penche-droite.svg',1024],
+  rival_rouge:['01-motos/rival-rouge.svg',512],rival_rose:['01-motos/rival-rose.svg',512],rival_ambre:['01-motos/rival-ambre.svg',512],rival_prasin:['01-motos/rival-prasin.svg',512],rival_majorelle:['01-motos/rival-majorelle.svg',512],
+  rival_bordeaux:['01-motos/rival-rouge.svg',512,[['#E94C2E','#611C35']]],   // 6e rival (Max) : casque Bordeaux obtenu en recolorant le rival Rouge feu, aucun dessin livré
+  taxi:['02-vehicules/taxi-dos.svg',512],police:['02-vehicules/police-dos.svg',512],van:['02-vehicules/utilitaire-dos.svg',512],delivery:['02-vehicules/livraison-dos.svg',512],
+  stalled:['02-vehicules/voiture-en-panne.svg',512],ambulance:['02-vehicules/ambulance-profil.svg',512],
+  balise_g:['03-signalisation/balise-chevrons-officielle.svg',512],balise_d:['03-signalisation/balise-chevrons-droite.svg',512],
+  sign_turn:['03-signalisation/panneau-danger-virage-officiel.svg',768],sign_danger:['03-signalisation/panneau-danger.svg',768],sign_works:['03-signalisation/panneau-travaux-v2.svg',768],
+  puddle:['04-dangers/flaque.svg',256],oil:['04-dangers/huile.svg',256],gravel:['04-dangers/gravillons.svg',256],pothole:['04-dangers/nid-de-poule.svg',256],debris:['04-dangers/debris.svg',256],cone:['04-dangers/cone-officiel.svg',256],
+  tree:['05-decor/feuillu-v2.svg',512,FOLIAGE],pine:['05-decor/sapin-v2.svg',512,FOLIAGE],bush:['05-decor/buisson-v2.svg',384,FOLIAGE],palm:['05-decor/palmier.svg',512],rock:['05-decor/rochers-v2.svg',256],deer:['05-decor/chevreuil-v2.svg',512],
+  // pictos officiels de l'app pour les cartes et marqueurs d'alerte (couleurs d'origine, jamais recolorés)
+  pic_oil:['04-dangers/route-glissante-officielle.svg',256],pic_gravel:['04-dangers/gravillons-officiel.svg',256],pic_pothole:['04-dangers/nid-de-poule-officiel.svg',256],pic_works:['04-dangers/cone-officiel.svg',256],pic_debris:['04-dangers/peau-de-banane-officielle.svg',256]
 };
-function makeCar(kind,fixed){
-  const S=CAR_SPEC[kind]||CAR_SPEC.sedan,W=S.w||1.48,L=S.len,T=0.028;
-  const cname=fixed||S.cols[Math.floor(Math.random()*S.cols.length)],col=C3[cname],glass=cname==='azur'?C3.lunaire:C3.azur;
-  const y0=0.3,by=y0+S.body/2,cz=(S.cab[0]+S.cab[1])/2,cl=S.cab[1]-S.cab[0],cy=y0+S.body+S.cabH/2-0.06;
-  const parts=[
-    part(puff(W,S.body,L,0.4),col,[0,by,0]),
-    part(puff(W*0.86,S.cabH,cl,0.45),glass,[0,cy,cz]),
-    part(puff(W*0.9,0.14,cl*0.9,0.5),col,[0,cy+S.cabH/2-0.02,cz]),
-    part(puff(W*1.02,0.15,0.16,0.5),C3.gris,[0,y0+0.06,L/2-0.03]),part(puff(W*1.02,0.15,0.16,0.5),C3.gris,[0,y0+0.06,-L/2+0.03]),
-    part(puff(0.3,0.16,0.1,0.6),C3.ambre,[W*0.3,by+0.06,L/2-0.01],[0,0,0],[1,1,1],{t:0.014}),part(puff(0.3,0.16,0.1,0.6),C3.ambre,[-W*0.3,by+0.06,L/2-0.01],[0,0,0],[1,1,1],{t:0.014}),
-    part(puff(0.3,0.15,0.1,0.6),C3.feu,[W*0.3,by+0.08,-L/2+0.01],[0,0,0],[1,1,1],{t:0.014}),part(puff(0.3,0.15,0.1,0.6),C3.feu,[-W*0.3,by+0.08,-L/2+0.01],[0,0,0],[1,1,1],{t:0.014}),
-    part(puff(0.4,0.13,0.06,0.7),C3.blanc,[0,by-0.1,-L/2-0.005],[0,0,0],[1,1,1],{t:0.012})
-  ];
-  if(S.bed)parts.push(part(puff(W*0.86,0.2,L*0.36,0.5),C3.gris,[0,y0+S.body-0.02,-L*0.27],[0,0,0],[1,1,1],{t:0.014}));
-  if(S.box)parts.push(part(puff(W,1.1,L*0.56,0.32),C3.blanc,[0,y0+0.7,-L*0.2]));
-  if(S.top==='taxi')parts.push(part(puff(0.5,0.16,0.2,0.6),C3.blanc,[0,cy+S.cabH/2+0.1,cz]));
-  if(S.top==='police')parts.push(part(puff(0.3,0.14,0.2,0.6),C3.azur,[0.2,cy+S.cabH/2+0.1,cz]),part(puff(0.3,0.14,0.2,0.6),C3.feu,[-0.2,cy+S.cabH/2+0.1,cz]));
-  const m=new THREE.Group();m.add(buildParts(parts,T));
-  const wheels=[];for(const sx of [-1,1])for(const sz of [-1,1]){const w=buildParts(wheelParts(0,0,0,0.31,0.22,sx),0.024);w.position.set(sx*(W/2-0.04),0.31,sz*L*0.31);m.add(w);wheels.push(w);}
-  m.scale.setScalar(1.05);m.add(groundShadow(0.82,1.42));m.userData.wheels=wheels;return m;
+for(const [k,hex] of Object.entries(CAR_PAL))SPRITE_FILES['car_'+k]=['02-vehicules/voiture-dos.svg',512,hex?[['#6369D1',hex]]:null];
+for(const k of ['player','playerL','playerR','rival_rouge','rival_rose','rival_ambre','rival_prasin','rival_majorelle','rival_bordeaux']){const f=SPRITE_FILES[k];SPRITE_FILES[k+'B']=[f[0],f[1],[...(f[2]||[]),...TAIL_ON]];}
+// un SVG dessiné dans un canvas à la hauteur voulue → texture nette ; la taille explicite est ajoutée car certains navigateurs ne dessinent pas un SVG sans width/height
+function svgTexture(file,px,recolor){
+  return fetch(SPRITE_DIR+file).then(r=>{if(!r.ok)throw new Error('sprite introuvable : '+file);return r.text();}).then(t=>new Promise((ok,err)=>{
+    if(recolor)for(const [a,b] of recolor)t=t.split(a).join(b);
+    const vb=(/viewBox="([^"]+)"/.exec(t)||[0,'0 0 100 100'])[1].trim().split(/[\s,]+/).map(Number),vw=vb[2],vh=vb[3];
+    const H=px,Wd=Math.max(1,Math.round(px*vw/vh));
+    t=t.replace(/<svg([^>]*)>/,(m,a)=>'<svg'+a.replace(/\s(width|height)="[^"]*"/g,'')+' width="'+Wd+'" height="'+H+'">');
+    const url=URL.createObjectURL(new Blob([t],{type:'image/svg+xml;charset=utf-8'}));
+    const im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement('canvas');c.width=Wd;c.height=H;c.getContext('2d').drawImage(im,0,0,Wd,H);
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+      const texF=tex.clone();texF.wrapS=THREE.RepeatWrapping;texF.repeat.x=-1;texF.offset.x=1;texF.needsUpdate=true;
+      ok({tex,texF,aspect:vw/vh,canvas:c});};
+    im.onerror=()=>{URL.revokeObjectURL(url);err(new Error('SVG illisible : '+file));};
+    im.src=url;
+  }));
 }
-// cône de chantier : Rouge feu, bande blanche, socle Anthracite
-function makeCone(){return buildParts([part(puff(0.46,0.07,0.46,0.6),C3.feu,[0,0.035,0]),part(gCone(),C3.feu,[0,0.33,0],[0,0,0],[0.19,0.56,0.19]),part(gCyl(),C3.blanc,[0,0.3,0],[0,0,0],[0.125,0.12,0.125],{t:0})],0.016);}
-/* décor : arbres, buissons, palmiers, rochers et panneaux aux formes rondes de la charte (feuillage Prasin, troncs Bordeaux, roche sable) */
-function makeNature(name){
-  const T=0.012,tr=C3.bordeaux,fo=0x22795B,pin=0x1B614B;let p=[];   // feuillage Prasin 600, sapins Prasin 700 : ils se détachent de l'herbe Prasin 500
-  const trunk=(h,r)=>part(gCylL(),tr,[0,h/2-0.05,0],[0,0,0],[r,h,r]);
-  const ball=(x,y,z,r,sy)=>part(gSphL(),fo,[x,y,z],[0,0,0],[r,r*(sy||1),r]);
-  const cone=(y,r,h)=>part(gConeL(),pin,[0,y,0],[0,0,0],[r,h,r]);
-  switch(name){
-    case 'tree_pineTallA':p=[trunk(0.4,0.045),cone(0.52,0.2,0.5),cone(0.86,0.165,0.46),cone(1.2,0.125,0.5)];break;
-    case 'tree_pineDefaultA':p=[trunk(0.4,0.055),cone(0.5,0.27,0.5),cone(0.84,0.22,0.48),cone(1.18,0.16,0.56)];break;
-    case 'tree_pineRoundA':p=[trunk(0.36,0.06),ball(0,0.62,0,0.31,0.8),ball(0,0.92,0,0.24,0.85),ball(0,1.16,0,0.16,0.9)];break;
-    case 'tree_default':p=[trunk(0.8,0.06),ball(0,1.18,0,0.36,1.2)];break;
-    case 'tree_oak':p=[trunk(0.55,0.07),ball(0,0.82,0,0.34,0.85),ball(0.16,0.98,0.05,0.2),ball(-0.17,0.95,-0.04,0.19)];break;
-    case 'tree_detailed':p=[trunk(0.6,0.065),ball(-0.14,0.82,0.02,0.27),ball(0.17,0.86,-0.03,0.25),ball(0,1.06,0,0.24)];break;
-    case 'plant_bushLarge':return buildParts([ball(-0.07,0.07,0,0.11),ball(0.08,0.06,0.02,0.1),ball(0,0.12,-0.02,0.1)],0.006);
-    case 'tree_palmTall':case 'tree_palmBend':{const b=name==='tree_palmBend'?0.16:0.05;p=[part(gCylL(),tr,[b*0.3,0.3,0],[0,0,-b*0.9],[0.05,0.66,0.05]),part(gCylL(),tr,[b*1.2,0.86,0],[0,0,-b*1.8],[0.045,0.62,0.045])];
-      const tx=b*2,ty=1.16;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;p.push(part(gCapL(),fo,[tx+Math.cos(a)*0.24,ty-0.03,Math.sin(a)*0.24],[0,-a,-1.25],[0.075,0.14,0.035]));}
-      p.push(part(gSphL(),C3.ambre,[tx,ty-0.02,0],[0,0,0],[0.07,0.07,0.07]));break;}
-    case 'sign':p=[part(gCylL(),C3.gris,[0,0.1,0],[0,0,0],[0.014,0.3,0.014],{t:0.006}),part(puff(0.3,0.2,0.03,0.5),C3.blanc,[0,0.26,0],[0,0,0],[1,1,1],{t:0.008}),part(puff(0.25,0.15,0.036,0.5),C3.azur,[0,0.26,0],[0,0,0],[1,1,1],{t:0})];break;
-    case 'rock_tallA':p=[part(puff(0.8,0.95,0.6,0.6),C3.sable,[0,0.42,0],[0,0.4,0.08]),part(puff(0.4,0.4,0.36,0.6),C3.sable,[0.36,0.14,0.16])];break;
-    default:p=[part(puff(0.76,0.26,0.9,0.6),C3.sable,[0,0.08,0]),part(puff(0.36,0.2,0.4,0.6),C3.sable,[0.2,0.12,-0.3])];
-  }
-  return buildParts(p,T);
-}
-/* animal : chevreuil au trait de la charte (corps gonflé Ambre, pattes en tube, sabots et museau blancs, yeux ovales hauts) ; il regarde vers +x */
-function makeAnimal(){
-  const a=C3.ambre,T=0.022,p=[];
-  for(const [x,z] of [[0.34,0.15],[0.34,-0.15],[-0.34,0.15],[-0.34,-0.15]]){p.push(part(gCyl(),a,[x,0.36,z],[0,0,0],[0.06,0.6,0.06]),part(puff(0.2,0.14,0.2,0.6),C3.blanc,[x+0.02,0.07,z]));}
-  p.push(part(gCap(),a,[0,0.86,0],[0,0,Math.PI/2],[0.3,0.2,0.27]));
-  p.push(part(gCap(),a,[0.5,1.2,0],[0,0,-0.42],[0.13,0.16,0.13]));
-  p.push(part(gSphere(),a,[0.66,1.56,0],[0,0,0],[0.25,0.22,0.21]));
-  p.push(part(puff(0.26,0.2,0.26,0.6),C3.blanc,[0.86,1.48,0]));
-  p.push(part(gSphere(),C3.ink,[0.99,1.52,0],[0,0,0],[0.045,0.04,0.06],{t:0}));
-  for(const s of [-1,1]){p.push(part(gSphere(),C3.ink,[0.8,1.63,s*0.165],[0,s*0.5,0],[0.03,0.07,0.022],{t:0}));p.push(part(gSphere(),a,[0.56,1.84,s*0.15],[s*0.5,0,0.35],[0.05,0.15,0.08]));}
-  p.push(part(gSphere(),C3.blanc,[-0.5,0.98,0],[0,0,0],[0.1,0.1,0.1]));
-  const g=buildParts(p,T);g.add(groundShadow(0.42,0.95));g.children[g.children.length-1].rotation.z=Math.PI/2;return g;
-}
+async function loadSprites(){const keys=Object.keys(SPRITE_FILES);const res=await Promise.all(keys.map(k=>svgTexture(...SPRITE_FILES[k])));keys.forEach((k,i)=>SPRITES[k]=res[i]);}
+// sprite ancré au sol (le bas du dessin touche la route) ; h = hauteur en mètres, ou w = largeur, le rapport du viewBox donne l'autre
+function makeSprite(key,h,w,flip){const s=SPRITES[key];const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:flip?s.texF:s.tex,transparent:true,alphaTest:0.5}));sp.center.set(0.5,0);
+  const hh=w?w/s.aspect:h,ww=w?w:h*s.aspect;sp.scale.set(ww,hh,1);sp.userData.base=[ww,hh];sp.userData.key=key;sp.userData.flip=!!flip;return sp;}
+function setSpriteImage(sp,key){if(sp.userData.key===key)return;const s=SPRITES[key];sp.userData.key=key;sp.material.map=sp.userData.flip?s.texF:s.tex;const h=sp.userData.base[1];sp.userData.base[0]=h*s.aspect;sp.scale.set(h*s.aspect,h,1);}
+/* motos : 1,7 m de haut. Joueur : trois dessins fixes (droit, penché à gauche, penché à droite) ; rivaux : un dessin chacun */
+const RIVAL_SPRITE={'#E84C2E':'rival_rouge','#F5B72B':'rival_ambre','#F090BB':'rival_rose','#37A67E':'rival_prasin','#6369D0':'rival_majorelle','#611C35':'rival_bordeaux'};
+function makeBike(color,isPlayer){const root=new THREE.Group();const key=isPlayer?'player':(RIVAL_SPRITE[color]||'rival_rouge');const sp=makeSprite(key,1.7);root.add(sp);root.userData={sprite:sp,base:key,isPlayer};return root;}
+// image selon l'inclinaison (joueur) et le freinage (feu arrière Rouge feu) ; chute : le dessin bascule autour de son point de contact
+function setBikePose(root,lean,braking,crashDir){const u=root.userData;let k=u.base;if(u.isPlayer)k+=lean>0.12?'R':lean<-0.12?'L':'';if(braking)k+='B';setSpriteImage(u.sprite,k);u.sprite.material.rotation=crashDir?crashDir*1.3:0;}
+/* véhicules : vus de dos (le trafic roule dans notre sens), largeur en mètres selon la passation */
+const CAR_SPEC={
+  'sedan':{pal:['azur','majorelle','rose','bordeaux','lunaire'],w:1.9},
+  'sedan-sports':{pal:['rose','majorelle','bordeaux','azur'],w:1.9},
+  'hatchback-sports':{pal:['majorelle','rose','azur','lunaire'],w:1.9},
+  'suv':{pal:['bordeaux','azur','majorelle','lunaire'],w:1.9},
+  'van':{key:'van',w:2.0},'truck':{key:'van',w:2.0},'taxi':{key:'taxi',w:1.9},'police':{key:'police',w:1.9},'delivery':{key:'delivery',w:2.2}
+};
+function makeCar(kind,fixed,stalled){const S=CAR_SPEC[kind]||CAR_SPEC.sedan;const key=stalled?'stalled':(S.key||('car_'+(fixed||S.pal[Math.floor(Math.random()*S.pal.length)])));const g=new THREE.Group();const sp=makeSprite(key,null,stalled?2.6:S.w);g.add(sp);g.userData.sprite=sp;return g;}
+/* décor (hauteurs de la passation), varié de ±20 % et retourné un sprite sur deux */
+const DECOR={pine:{key:'pine',h:6.5},tree:{key:'tree',h:6},bush:{key:'bush',h:1.2},palm:{key:'palm',h:6},rock:{key:'rock',h:1},sign:{key:'sign_danger',h:2.4,fixed:true},turnsign:{key:'sign_turn',h:2.4,fixed:true}};
 const pools=new Map();
 function poolGet(key,factory){let p=pools.get(key);if(!p){p={items:[],used:0};pools.set(key,p);}if(p.used<p.items.length)return p.items[p.used++];const o=factory();scene.add(o);p.items.push(o);p.used++;return o;}
 function poolsReset(){for(const p of pools.values()){for(let i=0;i<p.used;i++)p.items[i].visible=true;for(let i=p.used;i<p.items.length;i++)p.items[i].visible=false;p.used=0;}}
 function poolsFinish(){for(const p of pools.values())for(let i=p.used;i<p.items.length;i++)p.items[i].visible=false;}
 function hash(a,b){let h=(a*73856093)^(Math.round(b*1000)*19349663);h=(h^(h>>>13))*1274126177;return ((h>>>0)%1000)/1000;}
-function textTexture(txt,bg,fg,w,h,font){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 const billboardCache=new Map();
 function brandPanelTexture(variant){
   if(billboardCache.has(variant))return billboardCache.get(variant);
@@ -1553,18 +1391,16 @@ function makeGantry(label){
   banner.position.set(0,6.3,0);g.add(banner);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
 }
-function chevronTexture(dir){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#242121';g.fillRect(0,0,512,256);g.fillStyle='#F7FBFB';g.beginPath();g.roundRect(10,10,492,236,26);g.fill();g.fillStyle='#4383E7';g.beginPath();g.roundRect(24,24,464,208,16);g.fill();g.strokeStyle='#F7FBFB';g.lineWidth=30;g.lineCap='round';g.lineJoin='round';for(let i=0;i<3;i++){const x=120+i*140;g.beginPath();g.moveTo(x-dir*50,40);g.lineTo(x+dir*30,128);g.lineTo(x-dir*50,216);g.stroke();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
-function makeChevron(dir){const g=new THREE.Group();const post=new THREE.MeshStandardMaterial({color:0x777});for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.3,0.12),post);p.position.set(s*1.0,0.65,0);g.add(p);}const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.3,0.08),[post,post,post,post,new THREE.MeshStandardMaterial({map:chevronTexture(dir),roughness:0.5}),post]);b.position.set(0,1.75,0);g.add(b);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
 function sceneryFactory(s,segIndex){
   const r=hash(segIndex,s.offset);
   switch(s.type){
     case 'billboard':{const v=(!s.brand||s.brand==='liberty')?(r<0.5?'dark':'light'):s.brand;return {key:'bb|'+v,make:()=>toonify(makeBillboard(v)),scale:1,rot:0};}
     case 'finish':return {key:'gantry|ARRIVÉE',make:()=>toonify(makeGantry('ARRIVÉE')),scale:1,rot:0};
     case 'start':return {key:'gantry|DÉPART',make:()=>toonify(makeGantry('DÉPART')),scale:1,rot:0};
-    case 'chevron':return {key:'chev|'+s.dir,make:()=>toonify(makeChevron(s.dir)),scale:1,rot:0};
+    case 'chevron':{const k=s.dir>0?'balise_d':'balise_g';return {key:'spr|'+k,make:()=>makeSprite(k,1.3),sy:1};}   // balise à chevrons officielle, 1,3 m, à l'extérieur du virage
     default:{
-      const set=TREE_SETS[s.type]||TREE_SETS.tree;const name=set[Math.floor(r*set.length)%set.length];
-      return {key:'nat|'+name,make:()=>makeNature(name),scale:TREE_SCALE[s.type]*(0.85+r*0.4),rot:r*Math.PI*2};
+      const d=DECOR[s.type]||DECOR.tree;const flip=!d.fixed&&hash(segIndex+101,s.offset+0.37)<0.5;
+      return {key:'spr|'+d.key+(flip?'|F':''),make:()=>makeSprite(d.key,d.h,null,flip),sy:d.fixed?1:0.8+r*0.4};
     }
   }
 }
@@ -1594,16 +1430,19 @@ function drawPicto(g,type,cx,cy,s,col){
 const iconCache=new Map();
 const LR_PAL={cop:{bg:'#F7FBFB',fg:'#E84C2E'},community:{bg:'#F7FBFB',fg:'#242121'},ok:{bg:'#37A67E',fg:'#F7FBFB'},info:{bg:'#F7FBFB',fg:'#4383E7'}};
 const COP_INFO=new Set(['rain','slippery','crest']);
+const LR_PICTO={oil:'pic_oil',gravel:'pic_gravel',pothole:'pic_pothole',works:'pic_works',debris:'pic_debris'};   // pictos officiels livrés avec les dessins 2D (§ 4.3)
 function iconCanvas(type,style,size,dir){
   const key=type+'|'+style+'|'+size+'|'+(dir||0);
   if(iconCache.has(key))return iconCache.get(key);
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const u=size/2;
   const pal=style==='cop'?(COP_INFO.has(type)?LR_PAL.info:LR_PAL.cop):style==='ok'?LR_PAL.ok:LR_PAL.community;
-  const full=lrImg[type]&&(type==='turn'||type==='cross'||type==='pothole'||type==='debris');
+  const full=lrImg[type]&&(type==='turn'||type==='cross');
+  const pic=LR_PICTO[type]&&SPRITES[LR_PICTO[type]];
   if(full&&style!=='ok'){g.drawImage(lrImg[type],0,0,size,size);}
   else{
     g.fillStyle=pal.bg;g.beginPath();g.arc(u,u,u*0.96,0,Math.PI*2);g.fill();
     if(style==='ok'){g.__dir=dir;drawPicto(g,'check',u,u,size*0.6,pal.fg);}
+    else if(pic){const w=size*0.68;g.drawImage(pic.canvas,u-w/2,u-w/2,w,w);}   // couleurs d'origine du picto, jamais recolorées
     else if(type==='generic'&&lrImg.community){const im=lrImg.community,w=size*0.56,h=w*im.height/im.width;g.drawImage(im,u-w/2,u-h/2,w,h);}
     else if(lrImg['off'+type]){const t=document.createElement('canvas');t.width=t.height=size;const tg=t.getContext('2d');const w=size*0.6;tg.drawImage(lrImg['off'+type],u-w/2,u-w/2,w,w);tg.globalCompositeOperation='source-in';tg.fillStyle=pal.fg;tg.fillRect(0,0,size,size);g.drawImage(t,0,0);}
     else{g.__dir=dir;drawPicto(g,type,u,u,size*0.58,pal.fg);}
@@ -1614,21 +1453,6 @@ function iconCanvas(type,style,size,dir){
 function iconTexture(type,style){const t=new THREE.CanvasTexture(iconCanvas(type,style,256));t.colorSpace=THREE.SRGBColorSpace;return t;}
 const markerMats=new Map();
 function markerMat(type,style){const k=type+'|'+style;if(!markerMats.has(k))markerMats.set(k,new THREE.SpriteMaterial({map:iconTexture(type,style),transparent:true,depthTest:true,fog:false}));return markerMats.get(k);}
-function gravelTexture(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-  g.fillStyle='#DFD9D2';g.beginPath();g.roundRect(6,0,244,256,18);g.fill();g.strokeStyle='#242121';g.lineWidth=6;g.stroke();
-  for(let i=0;i<260;i++){g.fillStyle=['#F7FBFB','#6C6A69','#242121'][i%3];g.beginPath();g.arc(12+Math.random()*232,Math.random()*256,2+Math.random()*4,0,Math.PI*2);g.fill();}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,2);return t;}
-function makeSignBoard(txt,bg){const g=new THREE.Group();const post=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6,6),new THREE.MeshStandardMaterial({color:0x888}));post.position.y=0.8;g.add(post);const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.7,0.06),[null,null,null,null,new THREE.MeshStandardMaterial({map:textTexture(txt,bg,'#242121',512,256,'700 120px "Spline Sans",Arimo,sans-serif')}),new THREE.MeshStandardMaterial({color:0x666})].map(m=>m||new THREE.MeshStandardMaterial({color:0x666})));b.position.y=1.85;g.add(b);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
-function makeTriangle(){const sh=new THREE.Shape();sh.moveTo(-0.45,0);sh.lineTo(0.45,0);sh.lineTo(0,0.8);sh.closePath();const hole=new THREE.Path();hole.moveTo(-0.25,0.12);hole.lineTo(0.25,0.12);hole.lineTo(0,0.56);hole.closePath();sh.holes.push(hole);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xE84C2E,side:THREE.DoubleSide}));m.position.y=0.05;m.rotation.x=-0.2;return m;}
-function makeDeer(){
-  const g=new THREE.Group();const fur=new THREE.MeshStandardMaterial({color:0xF5B72B,roughness:0.9}),dark=new THREE.MeshStandardMaterial({color:0x611C35});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.6,0.5),fur);body.position.set(0,0.95,0);g.add(body);
-  const neck=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.6,0.3),fur);neck.position.set(0.6,1.35,0);neck.rotation.z=-0.5;g.add(neck);
-  const head=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.28,0.26),fur);head.position.set(0.95,1.6,0);g.add(head);
-  for(const [x,z] of [[-0.5,-0.18],[-0.5,0.18],[0.45,-0.18],[0.45,0.18]]){const l=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.7,0.14),dark);l.position.set(x,0.35,z);g.add(l);}
-  for(const z of [-0.1,0.1]){const a=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.5,5),dark);a.position.set(0.85,1.95,z*2);a.rotation.z=0.3;a.rotation.x=z*3;g.add(a);}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
-}
 /* ---------- Flooz : pièce Liberty Rider ---------- */
 let floozTex=null,floozIcon=null;
 function floozTexture(){
@@ -1650,22 +1474,21 @@ function makeFlooz(){
   const g=new THREE.Group();g.add(new THREE.Mesh(floozGeo,floozMats));g.add(new THREE.Mesh(floozHullGeo,new THREE.MeshBasicMaterial({color:0x242121,side:THREE.BackSide})));
   return g;
 }
+// dessins « au sol » (flaque, huile, gravillons, nid-de-poule, débris) posés à plat sur la route ; ils sont déjà dessinés en perspective, la profondeur est donc étirée pour compenser la seconde perspective de la caméra
+function flatSprite(key,w,d){const s=SPRITES[key];const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:s.tex,transparent:true,alphaTest:0.5,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.rotation.x=-Math.PI/2;m.position.y=0.03;return m;}
 function makeHazardObject(h){
-  const g=new THREE.Group();
-  const flat=(rx,rz,mat,y)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,28),mat);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.position.y=y||0.03;m.receiveShadow=true;return m;};
+  // Empreintes au sol volontairement plus grandes que les 2,4 m de la passation : la caméra est à ~4,6 m
+  // au-dessus de la route, un dessin à plat à 45 m est écrasé à ~9 % de sa profondeur. Mêmes emprises que l'ancienne 3D (à valider).
+  const g=new THREE.Group();const L=h.len*SEG_M;
   switch(h.type){
-    case 'puddle':g.add(flat(5.8,3.8,new THREE.MeshStandardMaterial({color:0x242121}),0.028));g.add(flat(5.5,3.5,new THREE.MeshStandardMaterial({color:0x4383E7}),0.034));g.add(flat(2.6,1.2,new THREE.MeshStandardMaterial({color:0xF7FBFB}),0.04));break;
-    case 'oil':{ // nappe de pétrole : plusieurs lobes noirs, liseré sombre, reflet
-      const ink=new THREE.MeshStandardMaterial({color:0x611C35}),rim=new THREE.MeshStandardMaterial({color:0x242121});
-      for(const [x,z,rx,rz] of [[0,0,3.4,2.2],[2.2,-0.9,2.2,1.5],[-2.1,0.8,2.0,1.4],[0.6,1.8,1.6,1.0]]){const r=flat(rx+0.25,rz+0.25,rim,0.025);r.position.x=x;r.position.z=z;g.add(r);}
-      for(const [x,z,rx,rz] of [[0,0,3.4,2.2],[2.2,-0.9,2.2,1.5],[-2.1,0.8,2.0,1.4],[0.6,1.8,1.6,1.0]]){const b=flat(rx,rz,ink,0.035);b.position.x=x;b.position.z=z;g.add(b);}
-      const hi=flat(1.3,0.45,new THREE.MeshStandardMaterial({color:0xF090BB}),0.045);hi.position.set(-0.6,0,-0.5);hi.rotation.z=0.3;g.add(hi);break;}
-    case 'pothole':g.add(flat(3.0,2.3,new THREE.MeshStandardMaterial({color:0xDFD9D2}),0.02));g.add(flat(2.4,1.8,new THREE.MeshStandardMaterial({color:0x242121}),0.03));break;
-    case 'gravel':{const m=new THREE.Mesh(new THREE.PlaneGeometry(HW*0.8,h.len*SEG_M),new THREE.MeshStandardMaterial({map:gravelTexture(),transparent:true,roughness:1}));m.rotation.x=-Math.PI/2;m.position.set(0,0.025,-h.len*SEG_M/2);g.add(m);break;}
-    case 'works':{for(let i=0;i<7;i++){const c=makeCone();c.scale.setScalar(1.9);c.position.set((i%2?1:-1)*0.55,0,-i*1.5);g.add(c);}const sign=makeSignBoard('TRAVAUX','#F5B72B');sign.scale.setScalar(1.5);sign.position.set(0,0,2.5);g.add(sign);break;}
-    case 'debris':{for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.8+R()*0.6,0.3,0.4+R()*0.6),new THREE.MeshStandardMaterial({color:0x611C35,roughness:1}));b.position.set((R()-0.5)*1.6,0.11,(R()-0.5)*1.6);b.rotation.y=R()*3;b.castShadow=true;g.add(b);}break;}
-    case 'animal':{const d=makeAnimal();d.scale.setScalar(1.25);g.add(d);break;}
-    case 'stalled':{const t=makeTriangle();t.position.set(0,0,3.2);g.add(t);break;}
+    case 'puddle':{const m=flatSprite('puddle',10,7);m.position.z=-L/2;g.add(m);break;}
+    case 'oil':{const m=flatSprite('oil',9,6);m.position.z=-L/2;g.add(m);break;}
+    case 'pothole':{const m=flatSprite('pothole',6,4.5);m.position.z=-L/2;g.add(m);break;}
+    case 'debris':{const m=flatSprite('debris',6,4);m.position.z=-L/2;g.add(m);break;}
+    case 'gravel':{const n=Math.max(1,Math.round(L/4));for(let i=0;i<n;i++){const m=flatSprite('gravel',HW*0.8,L/n);m.position.z=-(i+0.5)*L/n;g.add(m);}break;}
+    case 'works':{for(let i=0;i<7;i++){const c=makeSprite('cone',1.2);c.position.set((i%2?1:-1)*0.55,0,-i*1.5);g.add(c);}const sign=makeSprite('sign_works',2.4);sign.position.set(0,0,2.5);g.add(sign);break;}
+    case 'animal':g.add(makeSprite('deer',2.0));break;
+    case 'stalled':break;   // la voiture en panne (triangle compris) est l'entité « car » statique posée sur ce danger
   }
   return g;
 }
@@ -1673,7 +1496,7 @@ function makeCrossing(){
   const g=new THREE.Group();
   const road=new THREE.Mesh(new THREE.PlaneGeometry(90,8),new THREE.MeshStandardMaterial({color:0x6C6A69,roughness:0.95}));road.rotation.x=-Math.PI/2;road.position.y=0.012;road.receiveShadow=true;g.add(road);
   for(const s of [-1,1]){const line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,0.4),new THREE.MeshStandardMaterial({color:0xf0f0f0}));line.rotation.x=-Math.PI/2;line.position.set(0,0.02,s*4.6);g.add(line);}
-  const sign=makeSignBoard('X','#ffd23f');sign.position.set(HW+RW+1.2,0,8);g.add(sign);
+  const sign=makeSprite('sign_danger',2.4);sign.position.set(HW+RW+1.2,0,8);g.add(sign);
   return g;
 }
 /* pluie */
@@ -1701,89 +1524,13 @@ function updateWeather(ps){
   }
 }
 
-/* ---------- Liberto, la mascotte, en 3D toon ---------- */
-const LIB={yellow:0xF5B72B,yellowDark:0xE79F13,white:0xFFFFFF,line:0x242121};
-function toonGradient(){const d=new Uint8Array([70,70,70,255,165,165,165,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
-const toonGrad=toonGradEarly;
-function toonMat(color){return flatMat({color,gradientMap:toonGrad});}
-const lineMat=new THREE.MeshBasicMaterial({color:LIB.line,side:THREE.BackSide});
-// contour « inverted hull » : la géométrie est épaissie le long des normales et rendue en faces arrière
-function outlined(geo,color,thick){
-  const g=new THREE.Group();
-  const m=new THREE.Mesh(geo,toonMat(color));m.castShadow=true;g.add(m);
-  const og=geo.clone();if(!og.attributes.normal)og.computeVertexNormals();const p=og.attributes.position,n=og.attributes.normal;
-  for(let i=0;i<p.count;i++){p.setXYZ(i,p.getX(i)+n.getX(i)*thick,p.getY(i)+n.getY(i)*thick,p.getZ(i)+n.getZ(i)*thick);}
-  const o=new THREE.Mesh(og,lineMat);g.add(o);
-  return g;
-}
-/* ---------- corps-casque ---------- */
-const LB_H=1.0,LB_R=0.5,LB_YC=0.50,LB_AT=0.50,LB_AB=0.64,LB_NT=2.4,LB_NB=2.8,LB_Y0=0.06;   // casque : super-ellipse, dôme rond en haut, base large et plate
-function rAt(y){const d=y-LB_YC;const a=d>=0?LB_AT:LB_AB,n=d>=0?LB_NT:LB_NB;const q=Math.min(1,Math.pow(Math.abs(d)/a,n));return LB_R*Math.pow(1-q,1/n);}
-function bodyProfile(){const pts=[new THREE.Vector2(0.001,0.0),new THREE.Vector2(rAt(LB_Y0)*0.93,0.0),new THREE.Vector2(rAt(LB_Y0),LB_Y0)];const N=80;for(let i=1;i<=N;i++){const y=LB_Y0+(LB_H-LB_Y0)*i/N;let r=rAt(y);if(i===N)r=0;pts.push(new THREE.Vector2(Math.max(0.001,r),y));}return pts;}
-/* texture du casque : fond jaune, bande blanche avant→sommet→arrière, visière blanche cernée de noir + visage */
-const LIBERTO_FACE=[["Sn","M22.1 80.2c0 0 2.2-7.3 9.5-7 7.3 .3 9.8 7.6 10 14 .3 6.4-1.1 13.7-5.9 13.8-5 .1-6.8-7.6-6.7-13.9 .1-6.4 3.1-12.3 5.1-13.5"],["Fk","M41.6 87.2c-.2-6.4-2.7-13.7-10-14 1 .1 1.5 1.3 .9 2.1-1.7 2.5-3.4 7-3.5 11.8-.1 6.3 1.7 14 6.7 13.9 4.8-.1 6.2-7.4 5.9-13.8z"],["Sn","M50.8 79.9c0 0 2.1-7.3 9.4-7 7.3 .3 9.8 7.6 10.1 14 .2 6.4-1.2 13.7-6 13.8-5 .1-6.8-7.6-6.7-13.9 .1-6.4 3.1-12.3 5.1-13.5"],["Fk","M70.3 86.9c-.3-6.4-2.8-13.7-10.1-14 1 .1 1.5 1.3 .9 2.1-1.7 2.5-3.4 7-3.5 11.8-.1 6.3 1.7 14 6.7 13.9 4.8-.1 6.2-7.4 6-13.8z"],["Bw","M28.5 107c6.2-2 42.2-6 45.7-5.3 10.2 2.2 9.2 13.5-.6 21-7.4 5.6-26.6 11.2-37.2 6.5-13.7-6-13.9-20.2-7.9-22.2z"],["Sn","M64.5 102.1l1.8 24.6"],["Sn","M46.7 104l2.8 26.8"],["Fk","M33.3 105.9l2.2 23.4c0 0-7.9-5.5-9.2-9.2-1.3-3.7-3.3-8.8 .8-12.3 2.6-1.3 6.2-1.9 6.2-1.9z"]];
-function helmetTexture(variant,colorHex,size){
-  const W=size||2048,Hh=W/2;const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');
-  g.fillStyle=colorHex||'#F5B72B';g.fillRect(0,0,W,Hh);
-  const prof=bodyProfile();const vOfY=y=>{for(let i=1;i<prof.length;i++){if(prof[i].y>=y){const a=prof[i-1],b=prof[i];const f=b.y===a.y?0:(y-a.y)/(b.y-a.y);return (i-1+f)/(prof.length-1);}}return 1;};
-  const yOf=v=>Hh-v*Hh;                                   // v (0 bas → 1 haut) → pixel y
-  const pxPerWorldAt=y=>W/(2*Math.PI*Math.max(0.03,rAt(y)));   // px par mètre à la hauteur y
-  // bande : largeur monde constante 0.17, méridien avant (u=.5) de y=0.70 au sommet, méridien arrière (u=0/1) du sommet à y=0.22
-  const bandW=0.17;
-  const band=(uc,y0,y1)=>{g.fillStyle='#FFFFFF';g.beginPath();const L=[],R=[];for(let i=0;i<=40;i++){const y=y0+(y1-y0)*i/40;const hw=Math.min(W*0.5,bandW*0.5*pxPerWorldAt(y));L.push([uc*W-hw,yOf(vOfY(y))]);R.push([uc*W+hw,yOf(vOfY(y))]);}
-    g.moveTo(L[0][0],L[0][1]);for(const p of L)g.lineTo(p[0],p[1]);for(let i=R.length-1;i>=0;i--)g.lineTo(R[i][0],R[i][1]);g.closePath();g.fill();
-    g.lineWidth=14;g.strokeStyle='#242121';g.lineJoin='round';g.beginPath();g.moveTo(L[0][0],L[0][1]);for(const p of L)g.lineTo(p[0],p[1]);g.stroke();g.beginPath();g.moveTo(R[0][0],R[0][1]);for(const p of R)g.lineTo(p[0],p[1]);g.stroke();};
-  band(0.5,0.62,0.992);band(0,0.20,0.992);band(1,0.20,0.992);
-  g.fillStyle='#FFFFFF';g.fillRect(0,0,W,yOf(vOfY(0.992)));                          // calotte : la bande se rejoint au pôle
-  // visière : zone blanche avant (u autour de .5), de y=0.30 à y=0.72, coins arrondis, contour noir épais
-  const uc=0.5*W;const halfAng=0.98;                                             // ±72° de part et d'autre de l'avant
-  const faceTop=0.62,faceBot=0.17;   // visière : 45 % de la hauteur du casque, comme sur la tête officielle
-  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
-  const fx=uc-halfAng/(2*Math.PI)*W,fw=halfAng/Math.PI*W,fy=yOf(vOfY(faceTop)),fh=yOf(vOfY(faceBot))-fy;
-  rr(fx,fy,fw,fh,120);g.fillStyle='#FFFFFF';g.fill();g.lineWidth=16;g.strokeStyle='#242121';g.stroke();
-  // visage : tracés officiels de la charte (visage « sourire », repère tête 161 × 156), jamais redessiné
-  {const sy=fh/67.9,sx=sy*0.64;g.save();g.translate(uc-50*sx,fy-61.9*sy);g.scale(sx,sy);g.lineCap='round';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#242121';
-   for(const [st,d] of LIBERTO_FACE){const p=new Path2D(d);if(st==='Fk'){g.fillStyle='#242121';g.fill(p);}else if(st==='Bw'){g.fillStyle='#FFFFFF';g.fill(p);g.stroke(p);}else g.stroke(p);}
-   g.restore();}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t;   // sans mipmaps : pas de halo clair autour de la bande au sommet
-}
-function limb(points,radius,color){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));return outlined(new THREE.TubeGeometry(curve,24,radius,12,false),color==null?LIB.yellow:color,0.016);}
-function glove(){const g=new THREE.Group();g.add(outlined(new THREE.SphereGeometry(0.1,20,14),LIB.white,0.012));
-  for(let i=0;i<4;i++){const f=outlined(new THREE.CapsuleGeometry(0.036,0.085,4,10),LIB.white,0.011);const a=(i-1.5)*0.45;f.position.set(Math.sin(a)*0.1,-0.01,-0.1-Math.cos(a)*0.06);f.rotation.set(1.3,a,0);g.add(f);}
-  const th=outlined(new THREE.CapsuleGeometry(0.034,0.07,4,10),LIB.white,0.011);th.position.set(0.1,0.02,-0.03);th.rotation.set(0.4,0,-1.2);g.add(th);return g;}
-function boot(){const g=new THREE.Group();const s=outlined(new THREE.SphereGeometry(0.13,22,16),LIB.white,0.012);s.scale.set(1.0,0.7,1.5);g.add(s);
-  const cuff=outlined(new THREE.TorusGeometry(0.085,0.04,10,24),LIB.white,0.011);cuff.rotation.x=Math.PI/2;cuff.position.set(0,0.1,0.06);g.add(cuff);return g;}
-function makeLiberto(variant,colorHex,texSize){variant=variant||'B';const col=new THREE.Color(colorHex||'#F5B72B').getHex();
-  const root=new THREE.Group();
-  const body=outlined(new THREE.LatheGeometry(bodyProfile(),(texSize||0)>=2048?96:48),col,0.02);body.children[0].material=flatMat({map:helmetTexture(variant,colorHex,texSize),gradientMap:toonGrad});root.add(body);
-  // boutons de visière (pivot) de chaque côté, au bord arrière de la visière
-  for(const s of [-1,1]){const k=outlined(new THREE.SphereGeometry(0.095,18,14),LIB.white,0.012);k.position.set(s*0.47,0.50,-0.16);k.scale.set(0.6,1,1);root.add(k);}
-  // bras vers le guidon
-  const armR=limb([[0.42,0.40,-0.1],[0.56,0.40,-0.42],[0.40,0.26,-0.66]],0.045,col);root.add(armR);
-  const armL=limb([[-0.42,0.40,-0.1],[-0.56,0.40,-0.42],[-0.40,0.26,-0.66]],0.045,col);root.add(armL);
-  const armLWave=limb([[-0.42,0.42,-0.08],[-0.76,0.80,-0.18],[-0.82,1.30,-0.08]],0.045,col);armLWave.visible=false;root.add(armLWave);
-  const handR=glove();handR.scale.setScalar(1.3);handR.position.set(0.40,0.25,-0.70);handR.rotation.set(1.15,0,0.25);root.add(handR);
-  const handL=glove();handL.scale.setScalar(1.3);handL.position.set(-0.40,0.25,-0.70);handL.rotation.set(1.15,0,-0.25);root.add(handL);
-  const handLWave=glove();handLWave.scale.setScalar(1.3);handLWave.position.set(-0.84,1.42,-0.08);handLWave.rotation.set(-0.3,0,-0.6);handLWave.visible=false;root.add(handLWave);
-  // jambes vers les repose-pieds
-  const legR=limb([[0.24,0.10,0.12],[0.32,-0.12,-0.02],[0.30,-0.32,-0.24]],0.045,col);root.add(legR);
-  const legL=limb([[-0.24,0.10,0.12],[-0.32,-0.12,-0.02],[-0.30,-0.32,-0.24]],0.045,col);root.add(legL);
-  const bootR=boot();bootR.scale.setScalar(1.4);bootR.position.set(0.34,-0.44,-0.30);bootR.rotation.y=0.12;root.add(bootR);
-  const bootL=boot();bootL.scale.setScalar(1.4);bootL.position.set(-0.34,-0.44,-0.30);bootL.rotation.y=-0.12;root.add(bootL);
-  root.userData={liberto:true,armL,armLWave,handL,handLWave};return root;
-}
-function animateLiberto(root,e){
-  const u=root.userData;const wave=e.animT>0&&e.anim==='wave';
-  u.armL.visible=!wave;u.handL.visible=!wave;u.armLWave.visible=wave;u.handLWave.visible=wave;
-}
-
 /* player + entity objects */
 let playerObj=null;
 function ensureEntityObjects(){
-  if(!playerObj){playerObj=makeBike('#F5A623','#1c1c1c','#f4f4f4',true);scene.add(playerObj);}
+  if(!playerObj){playerObj=makeBike('#F5B72B',true);scene.add(playerObj);}
   for(const e of ents){
     if(e.obj)continue;
-    e.obj=e.type==='rival'?makeBike(e.color,e.jacket,e.helmet):makeCar(e.kind);
+    e.obj=e.type==='rival'?makeBike(e.color):makeCar(e.kind,null,e.static);
     scene.add(e.obj);
   }
 }
@@ -1863,7 +1610,9 @@ function render3D(){
     const seg=segments[(base.index+n)%segments.length];
     for(const s of seg.sprites){
       const f=sceneryFactory(s,seg.index);const o=poolGet(f.key,f.make);
-      o.position.set(xs[n]+s.offset*HW,ys[n]-0.05,zs[n]);o.rotation.y=f.rot;o.scale.setScalar(f.scale);o.visible=true;
+      if(o.isSprite){const b=o.userData.base;o.scale.set(b[0]*f.sy,b[1]*f.sy,1);o.position.set(xs[n]+s.offset*HW,ys[n]-0.02,zs[n]);}
+      else{o.position.set(xs[n]+s.offset*HW,ys[n]-0.05,zs[n]);o.rotation.y=f.rot;o.scale.setScalar(f.scale);}
+      o.visible=true;
     }
   }
   // entities
@@ -1873,25 +1622,20 @@ function render3D(){
     if(k<0.2||k>=drawDist-1){e.obj.visible=false;continue;}
     const n=Math.floor(k),pct=k-n;
     const ex=lerp(xs[n],xs[n+1],pct)+e.offset*HW,ey=lerp(ys[n],ys[n+1],pct),ez=lerp(zs[n],zs[n+1],pct);
-    const yaw=-Math.atan2(xs[n+1]-xs[n],SEG_M);
     e.obj.visible=true;e.obj.position.set(ex,ey,ez);
-    if(e.type==='rival'){
-      if(e.crashed){e.obj.rotation.set(0,yaw+e.crashDir*0.6,e.crashDir*1.35);e.obj.position.y=ey+0.25;}
-      else{e.obj.rotation.set(0,yaw-e.lean*0.3,-e.lean*1.1);}
-      animateRider(e.obj,e);setBrakeLight(e.obj,!!e.braking&&!e.crashed);flatShadow(e.obj);
-    }else{e.obj.rotation.set(0,yaw+Math.PI,0);if(e.obj.userData.wheels)for(const w of e.obj.userData.wheels)w.rotation.x-=e.speed*SC*frameDt/0.32;}
+    if(e.type==='rival')setBikePose(e.obj,0,!!e.braking&&!e.crashed,e.crashed?e.crashDir:0);
   }
   // dangers
   const psNow=Math.floor((position+playerZ)/segLen)%segments.length;
   for(const h of hazards){
-    if(!h.obj){h.obj=toonify(makeHazardObject(h),{angle:35});if(TOUCH&&['puddle','oil','pothole','debris','gravel'].includes(h.type))h.obj.scale.set(1.3,1,1.3);scene.add(h.obj);h.marker=new THREE.Sprite(markerMat(h.type,'community'));h.marker.scale.set(2.2,2.2,1);h.marker.visible=false;scene.add(h.marker);}
+    if(!h.obj){h.obj=makeHazardObject(h);h.obj.rotation.order='YXZ';if(TOUCH&&['puddle','oil','pothole','debris','gravel'].includes(h.type))h.obj.scale.set(1.3,1,1.3);scene.add(h.obj);h.marker=new THREE.Sprite(markerMat(h.type,'community'));h.marker.scale.set(2.2,2.2,1);h.marker.visible=false;scene.add(h.marker);}
     const dz=wrapDelta(h.seg*segLen-position);const k=(dz+zOff)/segLen;
     if(k<0.6||k>=drawDist-2){h.obj.visible=false;h.marker.visible=false;continue;}
     const n=Math.floor(k),pct=k-n;
     const off=h.type==='animal'?(h.animState==='cross'?h.animX:h.animState==='done'?2.2:-2.0):h.offset;
     const hx=lerp(xs[n],xs[n+1],pct)+off*HW,hy=lerp(ys[n],ys[n+1],pct),hz=lerp(zs[n],zs[n+1],pct);
-    const yaw=-Math.atan2(xs[n+1]-xs[n],SEG_M);
-    h.obj.visible=true;h.obj.position.set(hx,hy,hz);h.obj.rotation.set(0,yaw,0);
+    const yaw=-Math.atan2(xs[n+1]-xs[n],SEG_M),pitch=Math.atan2(ys[n+1]-ys[n],SEG_M);   // les dessins à plat suivent la pente
+    h.obj.visible=true;h.obj.position.set(hx,hy,hz);h.obj.rotation.set(pitch,yaw,0);
     const relH=h.seg-playerSeg();const showMark=!h.passed&&(h.reported||h.community||(relH>-14&&relH<REPORT_RANGE));
     h.marker.visible=showMark&&k>4;
     if(showMark){h.marker.material=markerMat(h.type,h.reported?'ok':'community');h.marker.position.set(lerp(xs[n],xs[n+1],pct)+h.offset*HW,hy+3.4+Math.sin(frame*0.08)*0.15,hz);}
@@ -1906,7 +1650,7 @@ function render3D(){
     c.obj.visible=true;c.obj.position.set(cx,cy+0.95+Math.sin(frame*0.07+c.seg)*0.12+rise,cz);c.obj.rotation.set(0,frame*0.045+c.seg*0.4,0);c.obj.scale.setScalar(sc);
   }
   for(const c of crossings){
-    if(!c.obj){c.obj=toonify(makeCrossing(),{edges:false});scene.add(c.obj);c.car=makeCar('suv','bordeaux');scene.add(c.car);}
+    if(!c.obj){c.obj=toonify(makeCrossing(),{edges:false});scene.add(c.obj);c.car=makeSprite('ambulance',null,4.8,true);scene.add(c.car);}   // l'ambulance de profil traverse l'intersection (seul véhicule dessiné de côté), retournée pour rouler vers la droite
     const dz=wrapDelta(c.seg*segLen-position);const k=(dz+zOff)/segLen;
     if(k<0.6||k>=drawDist-2){c.obj.visible=false;c.car.visible=false;continue;}
     const n=Math.floor(k),pct=k-n;
@@ -1914,7 +1658,7 @@ function render3D(){
     const yaw=-Math.atan2(xs[n+1]-xs[n],SEG_M);
     c.obj.visible=true;c.obj.position.set(cx,cy,cz);c.obj.rotation.set(0,yaw,0);
     const carX=c.state==='cross'?c.x:c.state==='done'?2.8:-2.6;
-    c.car.visible=true;c.car.position.set(cx+carX*HW,cy,cz);c.car.rotation.set(0,yaw+Math.PI/2,0);
+    c.car.visible=true;c.car.position.set(cx+carX*HW,cy,cz);
   }
   updateWeather(psNow);
   poolsFinish();
@@ -1924,11 +1668,7 @@ function render3D(){
   playerObj.position.set(px,py+(P.crashed?0.25:0),pz);
   playerObj.visible=!(P.invuln>0&&Math.floor(P.invuln*12)%2===1);   // clignote tant qu'on est invulnérable
   const sp=P.speed/maxSpeed;
-  const wob=(Math.abs(P.x)>1?(R()-0.5)*sp*0.12:0);
-  if(P.crashed)playerObj.rotation.set(0,P.crashDir*0.7,P.crashDir*1.35);
-  else playerObj.rotation.set(0,-P.lean*0.25,-P.lean*1.15+wob);
-  animateRider(playerObj,{animT:P.animT,anim:P.anim});flatShadow(playerObj);
-  setBrakeLight(playerObj,(keys.down||!keys.up)&&!P.crashed&&P.speed>maxSpeed*0.03&&state==='race');   // allumé dès qu'on lâche l'accélérateur (frein moteur) ou qu'on freine
+  setBikePose(playerObj,P.lean,(keys.down||!keys.up)&&!P.crashed&&P.speed>maxSpeed*0.03&&state==='race',P.crashed?P.crashDir:0);   // feu stop allumé dès qu'on lâche l'accélérateur (frein moteur) ou qu'on freine
   // camera
   const shx=P.shake>0?(R()-0.5)*P.shake*0.08:0,shy=P.shake>0?(R()-0.5)*P.shake*0.05:0;
   const camY=playerY+4.6-0.4*sp;

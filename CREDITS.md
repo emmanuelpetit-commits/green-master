@@ -226,3 +226,11 @@ Le service worker sert désormais la page index.html en « réseau d'abord » (c
 - Illustrations officielles ajoutées (NEW BRANDING, non modifiées) : `assets/brand/gm/illu-accident.svg`, `illu-liberto-moto.svg`, `illu-virage.svg` ; icônes `assets/brand/icons/off-travaux.png`, `off-voiture.png`, `off-pluie.png`.
 - Retirés : `assets/models-bundle.js` et `assets/models/` (moto Poly by Google, voitures et décor Kenney, plus utilisés : les lignes du tableau ci-dessus ne concernent plus que les anciennes pages `road-rage-combat.html` et `classic-2d.html`), `assets/brand/gm/flooz.png`, `ambulance.svg`, `illu-pilote.svg`.
 - Service worker : cache v60.
+
+## Sprites 2D de Fabien Thang (7 décembre 2026)
+
+- Les 47 dessins 2D de la livraison (`assets-2d/01` à `05`) remplacent les modèles 3D générés par le code : `assets/sprites/01-motos`, `02-vehicules`, `03-signalisation`, `04-dangers`, `05-decor`. Les SVG ne sont pas modifiés ; ils sont rendus en texture (canvas) au chargement, puis affichés en `THREE.Sprite` face caméra, ancrés au sol, ou posés à plat sur la route pour flaque, huile, gravillons, nid-de-poule et débris.
+- Recolorisations faites au chargement, sans toucher aux fichiers : feuillage Prasin 600 `#22795B` à la place de `#37A77E` sur feuillu, sapin et buisson (contraste avec l'herbe, § 4.4, choix à valider) ; variantes de `voiture-dos.svg` dans la palette (Azur, Rose, Bordeaux, Prasin, Lunaire) ; sixième rival Bordeaux dérivé de `rival-rouge.svg` ; feu arrière Rouge feu `#E94C2E` sur la version « freinage » de chaque moto.
+- `assets/vendor/addons/` (GLTFLoader) n'est plus chargé par le jeu ; gardé pour `liberto-lab.html`.
+- Pictogrammes officiels (`*-officiel.svg`) utilisés dans les icônes d'alerte huile, gravillons, nid-de-poule, travaux et débris.
+- Service worker : cache v61. Tout le détail des choix et des questions ouvertes est dans `PASSATION-RETOUR.md`.
